@@ -304,3 +304,6 @@ html.ul a{text-decoration:underline!important;text-underline-offset:4px;outline:
   html[lang="fr"] .nav .btn{padding:0 12px;font-size:.84rem;margin-inline-start:4px}
   html[lang="fr"] .logo .wm{font-size:.95rem;letter-spacing:.16em}
 }
+
+/* אישור הוצאה מספירת המבקרים (רק לבעלי העסק, אחרי #no-count) */
+.gcmsg{position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:90;max-width:min(92vw,520px);padding:14px 20px;border:2px solid #ffd60a;border-radius:14px;background:#14161a;color:#fff;font:inherit;font-size:1rem;font-weight:600;line-height:1.5;text-align:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}

@@ -357,6 +357,16 @@
     Array.prototype.forEach.call(rv, function (el) { io.observe(el); });
   } else Array.prototype.forEach.call(rv, function (el) { el.classList.add("on"); });
 
+  /* ---- אישור לבעלי העסק: המכשיר הוצא מהספירה או חזר אליה (ראו boot.js). ההודעה בעברית בלבד, רק להם ---- */
+  if (window.__AE_gc) {
+    var gm = document.createElement("button"); gm.type = "button"; gm.className = "gcmsg"; gm.lang = "he"; gm.dir = "rtl"; gm.setAttribute("role", "status");
+    gm.textContent = window.__AE_gc === "off"
+      ? "המכשיר הזה הוצא מספירת המבקרים. כניסות מהדפדפן הזה לא ייספרו. (לחצו לסגירה)"
+      : "המכשיר הזה חזר להיספר בספירת המבקרים. (לחצו לסגירה)";
+    gm.addEventListener("click", function () { gm.remove(); });
+    document.body.appendChild(gm);
+  }
+
   /* ---- מדידת שימוש אנונימית (GoatCounter, בלי עוגיות ובלי פרטים מזהים): על מה לוחצים באתר ---- */
   function hit(name) { try { var g = window.goatcounter; if (g && g.count) g.count({ path: name, title: name, event: true }); } catch (e) {} }
   function zone(el) {

@@ -310,6 +310,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-screens-\d+$/.test(s.got[13]), s.got);
   check("מדידה: נשלחת רק לכתובת של GoatCounter, לא נספרת בסביבת הבדיקה, ושליחה לאתר אחר נחסמת", s.tag === 1 && /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count\?p=x&/.test(s.url) && /&e=true&/.test(s.url) && s.filt === "localhost" && s.blocked >= 1, s);
   await p.browserContext().close();
+  // ----- בעלי העסק מוציאים את עצמם מהספירה -----
+  p = await open("index.html#no-count", 390, 800); await sleep(400);
+  s = await p.evaluate(() => { const m = document.querySelector(".gcmsg"), r = m && m.getBoundingClientRect(); return { skip: localStorage.getItem("skipgc"), hash: location.hash, msg: m ? m.textContent : "", inView: !!r && r.left >= 0 && r.right <= innerWidth && r.top >= 0, filt: (() => { goatcounter.allow_local = true; return goatcounter.filter(); })() }; });
+  check("#no-count: המכשיר מסומן, הספירה מדלגת עליו, מוצגת הודעה בעברית והכתובת מתנקה", s.skip === "t" && s.hash === "" && /הוצא מספירת המבקרים/.test(s.msg) && s.inView && /disabled/.test(String(s.filt)), s);
+  await p.goto(BASE + "index.html#no-count"); await p.reload(); await sleep(300);
+  s = await p.evaluate(() => localStorage.getItem("skipgc"));
+  check("#no-count פעמיים: נשאר מוצא (לא מתהפך)", s === "t", s);
+  await p.goto(BASE + "works.html#count-me"); await sleep(400);
+  s = await p.evaluate(() => ({ skip: localStorage.getItem("skipgc"), msg: (document.querySelector(".gcmsg") || {}).textContent || "" }));
+  check("#count-me: המכשיר חוזר להיספר", s.skip === null && /חזר להיספר/.test(s.msg), s);
+  await p.browserContext().close();
   // ----- קישורים ואבטחה -----
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(() => ({ ext: [...document.querySelectorAll('a[target="_blank"]')].map(a => a.rel + " " + a.href), wa: [...document.querySelectorAll('a[href^="https://wa.me/"]')].length, tel: document.querySelector('a[href^="tel:"]').getAttribute("href"), inlineScripts: [...document.scripts].filter(x => !x.src).length, inlineStyle: document.querySelectorAll("[style]").length, forms: document.forms.length, extRes: performance.getEntriesByType("resource").map(r => r.name).filter(n => !n.startsWith(location.origin)), csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]').content }));
