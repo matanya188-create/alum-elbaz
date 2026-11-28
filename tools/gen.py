@@ -4,13 +4,16 @@
 import io, os, json, hashlib, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WA = "https://wa.me/972543547192"
+# מדידת שימוש אנונימית (GoatCounter, בלי עוגיות). GC = שם החשבון; ריק = בלי מדידה. gc.js הוא עותק של https://gc.zgo.at/count.js
+GC = "alumelbaz"
+GCURL = "https://%s.goatcounter.com/count" % GC if GC else ""
 
 HEAD = '''<!DOCTYPE html>
 <html lang="he" dir="rtl"{tk}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self';{csp_gc} base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -81,7 +84,7 @@ TAIL = '''<footer><div class="wrap brand"><img src="assets/logo-full.png" width=
     <button type="button" data-opt="close"><span data-i18n="acc.close">סגירה</span></button>
   </div>
 </div>
-<script src="site.js?v={vsite}" defer></script>
+{gcs}<script src="site.js?v={vsite}" defer></script>
 </body>
 </html>
 '''
@@ -279,15 +282,17 @@ DOC = '''
 
 '''
 
-index = (HEAD.format(page="", title=T1, desc=D1, tk="", vcss=ver("styles.css"), vboot=ver("boot.js")) + nav(True)
+CSP_GC = (" connect-src %s;" % GCURL) if GC else ""
+GCS = ('<script data-goatcounter="%s" src="gc.js?v=%s" defer></script>\n' % (GCURL, ver("gc.js"))) if GC else ""
+index = (HEAD.format(page="", title=T1, desc=D1, tk="", vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC) + nav(True)
          + MAIN.format(hero=pic("hero", eager=True), wa=WA, tiles=tiles, facts=li(FACTS), gal=gal, steps=li(STEPS), endimg=pic("contact"))
          # אותה גלריה מוטמעת גם בעמוד הבית (מוסתרת), כך שהקישורים "לכל התמונות" מחליפים תצוגה בלי לטעון עמוד
          + WORKS.format(chips=chips, gsecs=gsecs).replace('<main id="main" class="works">', '<section id="wv" class="works" tabindex="-1" hidden>').replace("</main>", "</section>")
-         + LB + TAIL.format(wa=WA, vsite=ver("site.js")))
-acc = (HEAD.format(page="accessibility.html", title="הצהרת נגישות | אלום אלבז", desc="הצהרת הנגישות של אתר אלום אלבז בע״מ.", tk=' data-title-key="st.title"', vcss=ver("styles.css"), vboot=ver("boot.js"))
-       + nav(False) + DOC + TAIL.format(wa=WA, vsite=ver("site.js")))
-works = (HEAD.format(page="works.html", title="העבודות שלנו | אלום אלבז", desc="כל תמונות העבודות של אלום אלבז בע״מ לפי תחום: חלונות, ויטרינות, פרופילים, דלתות, מקלחונים, פרגולות ועוד.", tk=' data-title-key="wk.title"', vcss=ver("styles.css"), vboot=ver("boot.js"))
-         + nav(False) + WORKS.format(chips=chips, gsecs=gsecs) + LB + TAIL.format(wa=WA, vsite=ver("site.js")))
+         + LB + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
+acc = (HEAD.format(page="accessibility.html", title="הצהרת נגישות | אלום אלבז", desc="הצהרת הנגישות של אתר אלום אלבז בע״מ.", tk=' data-title-key="st.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+       + nav(False) + DOC + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
+works = (HEAD.format(page="works.html", title="העבודות שלנו | אלום אלבז", desc="כל תמונות העבודות של אלום אלבז בע״מ לפי תחום: חלונות, ויטרינות, פרופילים, דלתות, מקלחונים, פרגולות ועוד.", tk=' data-title-key="wk.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+         + nav(False) + WORKS.format(chips=chips, gsecs=gsecs) + LB + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
 io.open(os.path.join(ROOT, "works.html"), "w", encoding="utf-8", newline="\n").write(works)
 io.open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n").write(index)
 io.open(os.path.join(ROOT, "accessibility.html"), "w", encoding="utf-8", newline="\n").write(acc)

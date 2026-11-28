@@ -292,6 +292,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check("לוגו ברוחב " + w + ": הסמל בניווט והלוגו המלא בתחתית נטענים", s.mark && s.h === 52 && s.inNav && s.full && s.fw >= 180 && s.name === "ALUM ELBAZ", s);
     if (w === 1440) { await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await sleep(500); await p.screenshot({ path: path.join(SHOTS, "site_footer_logo.png") }); }
     await p.browserContext().close(); }
+  // ----- מדידת שימוש (GoatCounter) -----
+  p = await open("index.html", 1440, 900);
+  s = await p.evaluate(async () => {
+    const got = [], g = window.goatcounter, url = g.url({ path: "x", event: true }), filt = g.filter();
+    g.count = v => got.push(v.path + (v.event ? "" : "!"));
+    document.addEventListener("click", e => { if (e.target.closest("a[href^='https://'],a[href^='tel:'],a[href^='mailto:']")) e.preventDefault(); });
+    const cl = sel => { const el = document.querySelector(sel); if (el) el.click(); else got.push("MISSING " + sel); };
+    cl("#top a[href^='https://wa.me/']"); cl("#contact a[href^='tel:']"); cl("#contact a[href^='mailto:']"); cl("#contact a[href*='instagram']"); cl(".fab.ig"); cl("#contact a[href*='easy.co.il']");
+    cl(".langs button[data-lang='fr']"); cl("header a[href='#services']"); cl("a.more"); cl(".chip[data-cat='showers']"); cl("#g-showers .zoom"); cl(".lb-next"); cl("#lb-wa");
+    document.querySelector("video").dispatchEvent(new Event("play"));
+    let blocked = 0; document.addEventListener("securitypolicyviolation", () => blocked++);
+    try { await fetch("https://example.com/count?p=x", { mode: "no-cors" }); } catch (e) {}
+    await new Promise(r => setTimeout(r, 300));
+    return { got, url, filt, blocked, tag: document.querySelectorAll("script[data-goatcounter]").length };
+  });
+  check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-screens-\d+$/.test(s.got[13]), s.got);
+  check("מדידה: נשלחת רק לכתובת של GoatCounter, לא נספרת בסביבת הבדיקה, ושליחה לאתר אחר נחסמת", s.tag === 1 && /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count\?p=x&/.test(s.url) && /&e=true&/.test(s.url) && s.filt === "localhost" && s.blocked >= 1, s);
+  await p.browserContext().close();
   // ----- קישורים ואבטחה -----
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(() => ({ ext: [...document.querySelectorAll('a[target="_blank"]')].map(a => a.rel + " " + a.href), wa: [...document.querySelectorAll('a[href^="https://wa.me/"]')].length, tel: document.querySelector('a[href^="tel:"]').getAttribute("href"), inlineScripts: [...document.scripts].filter(x => !x.src).length, inlineStyle: document.querySelectorAll("[style]").length, forms: document.forms.length, extRes: performance.getEntriesByType("resource").map(r => r.name).filter(n => !n.startsWith(location.origin)), csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]').content }));

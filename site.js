@@ -280,6 +280,7 @@
       cur = (i + zs.length) % zs.length;
       var src = zs[cur].firstElementChild, big = src.getAttribute("data-full");
       if (im.getAttribute("src") !== big) { im.classList.add("sw"); im.setAttribute("src", big); }
+      var pm = /([a-z]+)-0*(\d+)\.webp$/.exec(big || ""); if (pm) hit("photo-" + pm[1] + "-" + pm[2]);
       im.alt = src.alt; cap.textContent = src.alt.replace(/ \d+$/, ""); cnt.textContent = (cur + 1) + " / " + zs.length;
       /* כפתור "מתעניין": הודעת WhatsApp מוכנה עם שם התחום, מספר התמונה וקישור שפותח אותה באתר */
       if (wa) {
@@ -355,4 +356,35 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
     Array.prototype.forEach.call(rv, function (el) { io.observe(el); });
   } else Array.prototype.forEach.call(rv, function (el) { el.classList.add("on"); });
+
+  /* ---- מדידת שימוש אנונימית (GoatCounter, בלי עוגיות ובלי פרטים מזהים): על מה לוחצים באתר ---- */
+  function hit(name) { try { var g = window.goatcounter; if (g && g.count) g.count({ path: name, title: name, event: true }); } catch (e) {} }
+  function zone(el) {
+    if (el.closest(".fab")) return "float";
+    if (el.closest("header")) return "menu";
+    if (el.closest("#top")) return "hero";
+    if (el.closest("#contact")) return "contact";
+    return "page";
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("a,button") : null; if (!t) return;
+    var h = t.getAttribute("href") || "", m;
+    if (h.indexOf("https://wa.me/") === 0) {
+      if (t.id === "lb-wa") { m = /([a-z]+)-0*(\d+)\.webp$/.exec(document.getElementById("lb-img").getAttribute("src") || ""); hit(m ? "wa-photo-" + m[1] + "-" + m[2] : "wa-photo"); }
+      else hit("wa-" + zone(t));
+    }
+    else if (h.indexOf("tel:") === 0) hit("tel-" + zone(t));
+    else if (h.indexOf("mailto:") === 0) hit("mail");
+    else if (h.indexOf("https://www.instagram.com/") === 0) hit("ig-" + zone(t));
+    else if (h.indexOf("https://easy.co.il/") === 0) hit("easy");
+    else if (t.hasAttribute("data-lang")) hit("lang-" + t.getAttribute("data-lang"));
+    else if (t.classList.contains("chip")) hit("cat-" + t.getAttribute("data-cat"));
+    else if (t.classList.contains("more")) { m = /[?&]cat=([a-z]+)/.exec(h); hit("cat-" + (m ? m[1] : "all")); }
+    else if (t.classList.contains("acc") && t.classList.contains("fab")) hit("acc-menu");
+    else if (t.id === "fsb") hit("fullscreen");
+    else if (h.charAt(0) === "#" && h.length > 1) hit("nav-" + h.slice(1));
+  }, true);
+  each("video", function (v) { v.addEventListener("play", function () {
+    var m = /([a-z]+)-v0*(\d+)\.webp$/.exec(v.getAttribute("poster") || ""); hit(m ? "video-" + m[1] + "-" + m[2] : "video");
+  }); });
 })();
