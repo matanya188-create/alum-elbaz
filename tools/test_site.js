@@ -352,6 +352,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(() => ({ nav: [...document.querySelectorAll('.nav .links a[href^="sim.html"]')].length, cta: !!document.querySelector('.simcta a[href^="sim.html"]'), eng: [...document.scripts].some(x => /ae3d|sim\.js/.test(x.src)) }));
   check("עמוד הבית: קישור להדמיה בתפריט וכפתור בסעיף השירותים, והמנוע הכבד לא נטען בעמוד הבית", s.nav === 1 && s.cta && !s.eng, s);
+  // ----- בעלי העסק מוציאים את עצמם מהספירה -----
+  p = await open("index.html#no-count", 390, 800); await sleep(400);
+  s = await p.evaluate(() => { const m = document.querySelector(".gcmsg"), r = m && m.getBoundingClientRect(); return { skip: localStorage.getItem("skipgc"), hash: location.hash, msg: m ? m.textContent : "", inView: !!r && r.left >= 0 && r.right <= innerWidth && r.top >= 0, filt: (() => { goatcounter.allow_local = true; return goatcounter.filter(); })() }; });
+  check("#no-count: המכשיר מסומן, הספירה מדלגת עליו, מוצגת הודעה בעברית והכתובת מתנקה", s.skip === "t" && s.hash === "" && /הוצא מספירת המבקרים/.test(s.msg) && s.inView && /disabled/.test(String(s.filt)), s);
+  await p.goto(BASE + "index.html#no-count"); await p.reload(); await sleep(300);
+  s = await p.evaluate(() => localStorage.getItem("skipgc"));
+  check("#no-count פעמיים: נשאר מוצא (לא מתהפך)", s === "t", s);
+  await p.goto(BASE + "works.html#count-me"); await sleep(400);
+  s = await p.evaluate(() => ({ skip: localStorage.getItem("skipgc"), msg: (document.querySelector(".gcmsg") || {}).textContent || "" }));
+  check("#count-me: המכשיר חוזר להיספר", s.skip === null && /חזר להיספר/.test(s.msg), s);
   await p.browserContext().close();
   // ----- קישורים ואבטחה -----
   p = await open("index.html", 1440, 900);

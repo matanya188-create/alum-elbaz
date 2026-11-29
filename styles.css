@@ -347,3 +347,5 @@ html.hc .sim-hint,html.hc .sim-note,html.hc .sim-msg,html.hc .simcta,html.hc .rn
   html[lang="fr"] .nav .links{gap:12px;font-size:.86rem}
 }
 @media (min-width:860px) and (max-width:1023px){html[lang="fr"] .logo .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* אישור הוצאה מספירת המבקרים (רק לבעלי העסק, אחרי #no-count) */
+.gcmsg{position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:90;max-width:min(92vw,520px);padding:14px 20px;border:2px solid #ffd60a;border-radius:14px;background:#14161a;color:#fff;font:inherit;font-size:1rem;font-weight:600;line-height:1.5;text-align:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}

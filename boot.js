@@ -4,6 +4,17 @@
   d.classList.add("js");
   /* כניסה לאתר מתחילה תמיד מלמעלה: בלי שחזור מיקום גלילה ישן, ובלי #סעיף שנשאר בכתובת מלחיצה קודמת.
      יוצא מן הכלל: הגעה מעמוד אחר באתר (למשל מהצהרת הנגישות ל"צור קשר"). */
+  /* בעלי העסק מוציאים את המכשיר שלהם מספירת המבקרים: alum-elbaz.co.il/#no-count (וחזרה: #count-me).
+     הסימון נשמר בדפדפן הזה בלבד (skipgc), ו-gc.js מדלג על הספירה כשהוא קיים. site.js מציג הודעת אישור. */
+  try {
+    var gh = location.hash;
+    if (gh === "#no-count" || gh === "#count-me" || gh === "#toggle-goatcounter") {
+      var off = gh === "#no-count" || (gh === "#toggle-goatcounter" && localStorage.getItem("skipgc") !== "t");
+      if (off) localStorage.setItem("skipgc", "t"); else localStorage.removeItem("skipgc");
+      window.__AE_gc = localStorage.getItem("skipgc") === "t" ? "off" : "on";
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch (e) {}
   try {
     history.scrollRestoration = "manual";
     var inner = document.referrer && document.referrer.indexOf(location.origin + "/") === 0;
