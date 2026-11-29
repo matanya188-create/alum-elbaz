@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-title-key="sim.title">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src https://alumelbaz.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>הדמיה בתלת־ממד | אלום אלבז</title>
+<meta name="description" content="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.">
+<meta name="theme-color" content="#111315">
+<meta property="og:title" content="הדמיה בתלת־ממד | אלום אלבז">
+<meta property="og:description" content="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alum-elbaz.co.il/sim.html">
+<meta property="og:site_name" content="אלום אלבז">
+<meta property="og:locale" content="he_IL">
+<meta property="og:image" content="https://alum-elbaz.co.il/assets/hero-1280.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://alum-elbaz.co.il/sim.html">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preload" href="fonts/plex-hebrew-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css?v=f05b2252">
+<script src="boot.js?v=3f55b1d4"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">דילוג לתוכן הראשי</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="./#top"><img src="assets/logo-mark.png" width="206" height="176" alt=""><span class="wm" lang="en">ALUM ELBAZ</span></a>
+    <nav aria-label="תפריט" data-i18n-label="menu"><ul class="links">
+      <li><a href="./#services" data-i18n="nav.what">מה אנחנו עושים</a></li>
+      <li><a href="./#projects" data-i18n="nav.projects">פרויקטים</a></li>
+      <li><a href="./#process" data-i18n="nav.process">התהליך</a></li>
+      <li><a href="sim.html" data-keep-lang data-i18n="nav.sim">הדמיה</a></li>
+      <li><a href="./#contact" data-i18n="nav.contact">צור קשר</a></li>
+    </ul></nav>
+    <div class="side">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="he" lang="he" aria-pressed="true">עב</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fr" lang="fr" aria-pressed="false">FR</button>
+      </div>
+      <a class="btn primary" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" data-i18n="cta.quote">הצעת מחיר</a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="תפריט" data-i18n-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <ul class="mnav" id="mnav">
+      <li><a href="./#services" data-i18n="nav.what">מה אנחנו עושים</a></li>
+      <li><a href="./#projects" data-i18n="nav.projects">פרויקטים</a></li>
+      <li><a href="./#process" data-i18n="nav.process">התהליך</a></li>
+      <li><a href="sim.html" data-keep-lang data-i18n="nav.sim">הדמיה</a></li>
+      <li><a href="./#contact" data-i18n="nav.contact">צור קשר</a></li>
+  </ul>
+</header>
+
+<main id="main" class="simp">
+  <div class="wrap">
+    <h1 data-i18n="sim.h1">בנו את החלון שלכם בתלת־ממד</h1>
+    <p class="lead" data-i18n="sim.lead">בוחרים מוצר, מידות וצבע, פותחים וסוגרים, ושולחים לנו לקבלת הצעת מחיר.</p>
+    <div class="sim-grid">
+      <div class="sim-stage" id="sim-stage">
+        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=f4b61914"></canvas>
+        <p class="sim-msg" id="sim-load" data-i18n="sim.load">טוען את ההדמיה…</p>
+        <p class="sim-msg" id="sim-no" hidden data-i18n="sim.no">המכשיר הזה לא מציג תלת־ממד. אפשר לראות את העבודות שלנו בגלריה, או לשלוח לנו הודעה.</p>
+        <div class="sim-bar" id="sim-bar" hidden>
+          <button type="button" class="chip" id="sim-open" aria-pressed="false" data-i18n="sim.open">פתיחה</button>
+          <button type="button" class="chip" id="sim-tilt" aria-pressed="false" hidden data-i18n="sim.tilt">קיפ</button>
+          <button type="button" class="chip" id="sim-shut" aria-pressed="false" hidden data-i18n="sim.shut">תריס למטה</button>
+          <button type="button" class="chip" id="sim-night" aria-pressed="false" data-i18n="sim.night">ערב</button>
+          <button type="button" class="chip" data-view="in" data-i18n="sim.vin">מבפנים</button>
+          <button type="button" class="chip" data-view="out" data-i18n="sim.vout">מבחוץ</button>
+          <button type="button" class="chip" data-view="near" data-i18n="sim.vnear">מקרוב</button>
+        </div>
+        <p class="sim-hint" data-i18n="sim.hint">גוררים כדי לסובב. גלגלת או צביטה כדי להתקרב.</p>
+      </div>
+      <div class="sim-panel">
+        <fieldset><legend data-i18n="sim.prod">מוצר</legend><div class="chips" id="sim-p"><button type="button" class="chip" data-v="ws" aria-pressed="false" data-i18n="sim.p.ws">חלון הזזה</button><button type="button" class="chip" data-v="wh" aria-pressed="false" data-i18n="sim.p.wh">חלון ציר ודריי קיפ</button><button type="button" class="chip" data-v="be" aria-pressed="false" data-i18n="sim.p.be">חלון בלגי</button><button type="button" class="chip" data-v="vit" aria-pressed="false" data-i18n="sim.p.vit">ויטרינה</button><button type="button" class="chip" data-v="door" aria-pressed="false" data-i18n="sim.p.door">דלת</button></div></fieldset>
+        <fieldset><legend data-i18n="sim.ser">סדרת פרופיל (קליל)</legend><div class="chips" id="sim-s"><button type="button" class="chip" data-v="7000" aria-pressed="false">7000</button><button type="button" class="chip" data-v="9000" aria-pressed="false">9000</button><button type="button" class="chip" data-v="9200" aria-pressed="false">9200</button><button type="button" class="chip" data-v="9400" aria-pressed="false">9400</button><button type="button" class="chip" data-v="2200" aria-pressed="false">2200</button><button type="button" class="chip" data-v="1700" aria-pressed="false">1700</button><button type="button" class="chip" data-v="7300" aria-pressed="false">7300</button><button type="button" class="chip" data-v="4500" aria-pressed="false">4500</button><button type="button" class="chip" data-v="5500" aria-pressed="false">5500</button><button type="button" class="chip" data-v="5600" aria-pressed="false">5600</button><button type="button" class="chip" data-v="4300" aria-pressed="false">4300</button><button type="button" class="chip" data-v="4100" aria-pressed="false">4100</button></div></fieldset>
+        <fieldset><legend data-i18n="sim.wn">כנפיים</legend><div class="chips" id="sim-n"><button type="button" class="chip" data-v="0" aria-pressed="false" data-i18n="sim.fixed">קבוע</button><button type="button" class="chip" data-v="1" aria-pressed="false">1</button><button type="button" class="chip" data-v="2" aria-pressed="false">2</button><button type="button" class="chip" data-v="3" aria-pressed="false">3</button><button type="button" class="chip" data-v="4" aria-pressed="false">4</button></div></fieldset>
+        <fieldset id="sim-fd"><legend data-i18n="sim.dir">כיוון פתיחה</legend><div class="chips" id="sim-d"><button type="button" class="chip" data-v="center" aria-pressed="false" data-i18n="sim.d.c">מהאמצע</button><button type="button" class="chip" data-v="toright" aria-pressed="false" data-i18n="sim.d.r">כולן לימין</button><button type="button" class="chip" data-v="toleft" aria-pressed="false" data-i18n="sim.d.l">כולן לשמאל</button></div></fieldset>
+        <fieldset><legend data-i18n="sim.size">מידות (ס״מ)</legend>
+          <label class="rng"><span data-i18n="sim.w">רוחב</span><input type="range" id="sim-w" min="60" max="600" step="5" value="400"><output id="sim-wo" for="sim-w" dir="ltr">400</output></label>
+          <label class="rng"><span data-i18n="sim.h">גובה</span><input type="range" id="sim-h" min="50" max="270" step="5" value="240"><output id="sim-ho" for="sim-h" dir="ltr">240</output></label>
+        </fieldset>
+        <fieldset id="sim-fb"><legend data-i18n="sim.box">תריס גלילה</legend><div class="chips" id="sim-b"><button type="button" class="chip" data-v="0" aria-pressed="false" data-i18n="sim.b0">בלי</button><button type="button" class="chip" data-v="1" aria-pressed="false" data-i18n="sim.b1">עם תריס</button></div></fieldset>
+        <fieldset id="sim-fo"><legend data-i18n="sim.op">הפעלת התריס</legend><div class="chips" id="sim-o"><button type="button" class="chip" data-v="electric" aria-pressed="false" data-i18n="sim.oe">חשמלי</button><button type="button" class="chip" data-v="rope" aria-pressed="false" data-i18n="sim.or">ידני, עם רצועה</button></div></fieldset>
+        <fieldset id="sim-fos"><legend data-i18n="sim.os">צד ההפעלה (במבט מבפנים)</legend><div class="chips" id="sim-os"><button type="button" class="chip" data-v="right" aria-pressed="false" data-i18n="sim.osr">ימין</button><button type="button" class="chip" data-v="left" aria-pressed="false" data-i18n="sim.osl">שמאל</button></div></fieldset>
+        <fieldset><legend data-i18n="sim.glass">זכוכית</legend><div class="chips" id="sim-g"><button type="button" class="chip" data-v="clear" aria-pressed="false" data-i18n="sim.g.c">שקופה</button><button type="button" class="chip" data-v="frost" aria-pressed="false" data-i18n="sim.g.f">חלבית</button><button type="button" class="chip" data-v="tint" aria-pressed="false" data-i18n="sim.g.t">כהה</button></div></fieldset>
+        <fieldset><legend><span data-i18n="sim.color">צבע פרופיל</span><span class="cn" id="sim-cn"></span></legend>
+          <div class="sws" id="sim-c"></div>
+          <p class="sim-note" data-i18n="sim.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד; לבחירה סופית רואים מניפה אמיתית.</p>
+        </fieldset>
+        <a class="btn primary" id="sim-wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" data-i18n="sim.send">שלחו לי הצעת מחיר על זה</a>
+        <p class="sim-note" data-i18n="sim.note2">ההדמיה להמחשה בלבד. המידות והפרטים הסופיים נקבעים במדידה אצלכם.</p>
+        <span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
+      </div>
+    </div>
+    <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
+  </div>
+</main>
+
+<footer><div class="wrap brand"><img src="assets/logo-full.png" width="656" height="560" alt="Alum Elbaz Ltd." loading="lazy" decoding="async"></div><div class="wrap"><span>&copy; <span dir="ltr">2014-2026</span> <span data-i18n="foot.co">אלום אלבז בע״מ</span></span><a href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a></div></footer>
+
+<button type="button" class="fsb" id="fsb" aria-pressed="false" hidden><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span id="fsb-t">מסך מלא</span></button>
+<a class="fab ig" href="https://www.instagram.com/alumelbazltd" target="_blank" rel="noopener noreferrer" aria-label="עמוד האינסטגרם שלנו" data-i18n-label="ig.label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a>
+<a class="fab wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" aria-label="שלחו לנו הודעה ב-WhatsApp" data-i18n-label="wa.label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.200-.100-1.500-.700-1.700-.800s-.400-.100-.600.100-.600.800-.800 1-.300.200-.500.100a6.700 6.700 0 0 1-3.300-2.900c-.200-.400.200-.400.600-1.200a.400.400 0 0 0 0-.400c-.100-.100-.600-1.400-.800-1.900s-.400-.400-.600-.400h-.500a1 1 0 0 0-.700.300 2.900 2.900 0 0 0-.900 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.700 2.300.800 3.100.600a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .200-1.200c-.100-.100-.300-.200-.500-.300Z"/></svg></a>
+<button type="button" class="fab acc" aria-expanded="false" aria-controls="acc-panel" aria-label="תפריט נגישות" data-i18n-label="acc.open"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.500" r="2"/><path d="M20 8.500c-2.700.700-5.300 1-8 1s-5.300-.300-8-1l.500-1.900c2.500.600 5 .900 7.500.900s5-.300 7.500-.900ZM9.500 10h5v4.500l2 6.500-1.900.600-2.200-6h-.800l-2.200 6-1.900-.600 2-6.500Z"/></svg></button>
+<div class="acc-panel" id="acc-panel" role="dialog" aria-labelledby="acc-h" hidden>
+  <h2 id="acc-h" data-i18n="acc.title">נגישות</h2>
+  <div class="opts">
+    <button type="button" data-opt="fs" aria-pressed="false"><span data-i18n="acc.fs">הגדלת טקסט</span><span id="acc-fs-level" aria-live="polite"></span></button>
+    <button type="button" data-opt="hc" aria-pressed="false"><span data-i18n="acc.hc">ניגודיות גבוהה</span></button>
+    <button type="button" data-opt="ul" aria-pressed="false"><span data-i18n="acc.ul">הדגשת קישורים</span></button>
+    <button type="button" data-opt="nomo" aria-pressed="false"><span data-i18n="acc.nomo">עצירת אנימציות</span></button>
+    <button type="button" data-opt="reset"><span data-i18n="acc.reset">איפוס</span></button>
+    <a class="st" href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a>
+    <button type="button" data-opt="close"><span data-i18n="acc.close">סגירה</span></button>
+  </div>
+</div>
+<script data-goatcounter="https://alumelbaz.goatcounter.com/count" src="gc.js?v=48f440c6" defer></script>
+<script src="sim.js?v=9368cab9" defer></script>
+<script src="site.js?v=cfe98e21" defer></script>
+</body>
+</html>

@@ -43,6 +43,7 @@ HEAD = '''<!DOCTYPE html>
 LINKS = '''      <li><a href="{h}#services" data-i18n="nav.what">מה אנחנו עושים</a></li>
       <li><a href="{h}#projects" data-i18n="nav.projects">פרויקטים</a></li>
       <li><a href="{h}#process" data-i18n="nav.process">התהליך</a></li>
+      <li><a href="sim.html" data-keep-lang data-i18n="nav.sim">הדמיה</a></li>
       <li><a href="{h}#contact" data-i18n="nav.contact">צור קשר</a></li>
 '''
 
@@ -201,6 +202,7 @@ MAIN = '''
     <ul class="grid">
 {tiles}
     </ul>
+    <p class="simcta rv"><span data-i18n="sim.teaser">רוצים לראות איך זה ייראה אצלכם?</span> <a class="btn ghost" href="sim.html" data-keep-lang data-i18n="sim.cta">בנו הדמיה בתלת־ממד</a></p>
   </div>
 </section>
 
@@ -296,11 +298,74 @@ works = (HEAD.format(page="works.html", title="העבודות שלנו | אלו�
 io.open(os.path.join(ROOT, "works.html"), "w", encoding="utf-8", newline="\n").write(works)
 io.open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n").write(index)
 io.open(os.path.join(ROOT, "accessibility.html"), "w", encoding="utf-8", newline="\n").write(acc)
+# ---- עמוד ההדמיה התלת-ממדית ----
+def chips(gid, items):
+    return '<div class="chips" id="%s">' % gid + "".join('<button type="button" class="chip" data-v="%s" aria-pressed="false"%s>%s</button>' % (v, (' data-i18n="%s"' % k) if k else "", lab) for v, k, lab in items) + "</div>"
+
+SIMP = '''
+<main id="main" class="simp">
+  <div class="wrap">
+    <h1 data-i18n="sim.h1">בנו את החלון שלכם בתלת־ממד</h1>
+    <p class="lead" data-i18n="sim.lead">בוחרים מוצר, מידות וצבע, פותחים וסוגרים, ושולחים לנו לקבלת הצעת מחיר.</p>
+    <div class="sim-grid">
+      <div class="sim-stage" id="sim-stage">
+        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=%(veng)s"></canvas>
+        <p class="sim-msg" id="sim-load" data-i18n="sim.load">טוען את ההדמיה…</p>
+        <p class="sim-msg" id="sim-no" hidden data-i18n="sim.no">המכשיר הזה לא מציג תלת־ממד. אפשר לראות את העבודות שלנו בגלריה, או לשלוח לנו הודעה.</p>
+        <div class="sim-bar" id="sim-bar" hidden>
+          <button type="button" class="chip" id="sim-open" aria-pressed="false" data-i18n="sim.open">פתיחה</button>
+          <button type="button" class="chip" id="sim-tilt" aria-pressed="false" hidden data-i18n="sim.tilt">קיפ</button>
+          <button type="button" class="chip" id="sim-shut" aria-pressed="false" hidden data-i18n="sim.shut">תריס למטה</button>
+          <button type="button" class="chip" id="sim-night" aria-pressed="false" data-i18n="sim.night">ערב</button>
+          <button type="button" class="chip" data-view="in" data-i18n="sim.vin">מבפנים</button>
+          <button type="button" class="chip" data-view="out" data-i18n="sim.vout">מבחוץ</button>
+          <button type="button" class="chip" data-view="near" data-i18n="sim.vnear">מקרוב</button>
+        </div>
+        <p class="sim-hint" data-i18n="sim.hint">גוררים כדי לסובב. גלגלת או צביטה כדי להתקרב.</p>
+      </div>
+      <div class="sim-panel">
+        <fieldset><legend data-i18n="sim.prod">מוצר</legend>%(prod)s</fieldset>
+        <fieldset><legend data-i18n="sim.ser">סדרת פרופיל (קליל)</legend>%(series)s</fieldset>
+        <fieldset><legend data-i18n="sim.wn">כנפיים</legend>%(wings)s</fieldset>
+        <fieldset id="sim-fd"><legend data-i18n="sim.dir">כיוון פתיחה</legend>%(dirs)s</fieldset>
+        <fieldset><legend data-i18n="sim.size">מידות (ס״מ)</legend>
+          <label class="rng"><span data-i18n="sim.w">רוחב</span><input type="range" id="sim-w" min="60" max="600" step="5" value="400"><output id="sim-wo" for="sim-w" dir="ltr">400</output></label>
+          <label class="rng"><span data-i18n="sim.h">גובה</span><input type="range" id="sim-h" min="50" max="270" step="5" value="240"><output id="sim-ho" for="sim-h" dir="ltr">240</output></label>
+        </fieldset>
+        <fieldset id="sim-fb"><legend data-i18n="sim.box">תריס גלילה</legend>%(box)s</fieldset>
+        <fieldset id="sim-fo"><legend data-i18n="sim.op">הפעלת התריס</legend>%(shop)s</fieldset>
+        <fieldset id="sim-fos"><legend data-i18n="sim.os">צד ההפעלה (במבט מבפנים)</legend>%(shside)s</fieldset>
+        <fieldset><legend data-i18n="sim.glass">זכוכית</legend>%(glass)s</fieldset>
+        <fieldset><legend><span data-i18n="sim.color">צבע פרופיל</span><span class="cn" id="sim-cn"></span></legend>
+          <div class="sws" id="sim-c"></div>
+          <p class="sim-note" data-i18n="sim.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד; לבחירה סופית רואים מניפה אמיתית.</p>
+        </fieldset>
+        <a class="btn primary" id="sim-wa" href="%(wa)s" target="_blank" rel="noopener noreferrer" data-i18n="sim.send">שלחו לי הצעת מחיר על זה</a>
+        <p class="sim-note" data-i18n="sim.note2">ההדמיה להמחשה בלבד. המידות והפרטים הסופיים נקבעים במדידה אצלכם.</p>
+        <span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
+      </div>
+    </div>
+    <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
+  </div>
+</main>
+
+''' % dict(veng=ver("ae3d.min.js"), wa=WA,
+    prod=chips("sim-p", [("ws", "sim.p.ws", "חלון הזזה"), ("wh", "sim.p.wh", "חלון ציר ודריי קיפ"), ("be", "sim.p.be", "חלון בלגי"), ("vit", "sim.p.vit", "ויטרינה"), ("door", "sim.p.door", "דלת")]),
+    wings=chips("sim-n", [("0", "sim.fixed", "קבוע")] + [(str(n), "", str(n)) for n in (1, 2, 3, 4)]),
+    series=chips("sim-s", [(c, "", c) for c in ("7000", "9000", "9200", "9400", "2200", "1700", "7300", "4500", "5500", "5600", "4300", "4100")]),
+    dirs=chips("sim-d", [("center", "sim.d.c", "מהאמצע"), ("toright", "sim.d.r", "כולן לימין"), ("toleft", "sim.d.l", "כולן לשמאל")]),
+    box=chips("sim-b", [("0", "sim.b0", "בלי"), ("1", "sim.b1", "עם תריס")]),
+    shside=chips("sim-os", [("right", "sim.osr", "ימין"), ("left", "sim.osl", "שמאל")]),
+    shop=chips("sim-o", [("electric", "sim.oe", "חשמלי"), ("rope", "sim.or", "ידני, עם רצועה")]),
+    glass=chips("sim-g", [("clear", "sim.g.c", "שקופה"), ("frost", "sim.g.f", "חלבית"), ("tint", "sim.g.t", "כהה")]))
+simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | אלום אלבז", desc="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.", tk=' data-title-key="sim.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+           + nav(False) + SIMP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="sim.js?v=%s" defer></script>\n<script src="site.js' % ver("sim.js")))
+io.open(os.path.join(ROOT, "sim.html"), "w", encoding="utf-8", newline="\n").write(simpage)
 # קבצים למנועי חיפוש
 SITE = "https://alum-elbaz.co.il/"
 def lastmod(f): return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(ROOT, f))).isoformat()
 sm = "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("accessibility.html", "accessibility.html")]]
+               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("sim.html", "sim.html"), ("accessibility.html", "accessibility.html")]]
                + ["</urlset>", ""])
 io.open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(sm)
 io.open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(["User-agent: *", "Allow: /", "", "Sitemap: " + SITE + "sitemap.xml", ""]))

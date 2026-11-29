@@ -304,3 +304,46 @@ html.ul a{text-decoration:underline!important;text-underline-offset:4px;outline:
   html[lang="fr"] .nav .btn{padding:0 12px;font-size:.84rem;margin-inline-start:4px}
   html[lang="fr"] .logo .wm{font-size:.95rem;letter-spacing:.16em}
 }
+
+/* ---- עמוד ההדמיה התלת-ממדית ---- */
+.simcta{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;color:var(--muted)}
+.simp{padding-block:150px 72px}
+.simp h1{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.15;font-weight:600}
+.sim-grid{margin-top:28px;display:grid;gap:22px}
+.sim-stage{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:8px}
+.sim-stage canvas{display:block;width:100%;height:min(46vh,420px);min-height:240px;border-radius:var(--r);background:var(--bg2);touch-action:none}
+.sim-msg{position:absolute;inset:8px 0 auto;height:min(46vh,420px);min-height:240px;display:grid;place-items:center;padding:20px;text-align:center;color:var(--muted)}
+.sim-bar{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.sim-msg[hidden],.sim-bar[hidden],.simp .chip[hidden],.sim-panel fieldset[hidden]{display:none}
+.sim-bar .chip{min-height:40px;padding:0 12px;font-size:.88rem;background:var(--bg)}
+.sim-bar .chip[aria-pressed="true"],.sim-panel .chip[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.sim-hint,.sim-note{margin-top:8px;font-size:.85rem;color:var(--muted);max-width:60ch}
+.sim-panel{display:grid;gap:22px;align-content:start}
+.sim-panel fieldset{border:0;padding:0;min-width:0}
+.sim-panel legend{padding:0;font-weight:600;font-size:.95rem}
+.sim-panel legend .cn{margin-inline-start:10px;font-weight:400;color:var(--muted)}
+.sim-panel .chips{margin-top:10px}
+.rng{margin-top:10px;display:grid;grid-template-columns:4.5em minmax(0,1fr) 3em;align-items:center;gap:12px;color:#d6dade}
+.rng input{width:100%;min-height:44px;accent-color:var(--accent)}
+.rng output{text-align:end;font-variant-numeric:tabular-nums}
+.sws{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.sw{aspect-ratio:1;min-height:44px;border:1px solid #4a5159;border-radius:var(--r)}
+.sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.sim-panel .btn{justify-self:start;white-space:normal;text-align:center;padding-block:12px}
+.simp .back{display:inline-block;margin-top:40px;text-decoration:underline;text-underline-offset:4px}
+html.hc .sim-hint,html.hc .sim-note,html.hc .sim-msg,html.hc .simcta,html.hc .rng{color:#fff}
+@media (min-width:860px){
+  .sim-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
+  .simp{padding-block-start:130px}
+  .sim-stage{top:16px;padding:0}
+  .sim-stage canvas,.sim-msg{height:min(70vh,640px)}
+  .sim-msg{inset:0 0 auto}
+}
+/* התפריט קיבל קישור נוסף (הדמיה): ברוחב טאבלט מצמצמים רווחים בכל השפות, ובצרפתית מסתירים את שם המותג שליד הסמל */
+@media (min-width:860px) and (max-width:1099px){
+  .nav .links{gap:16px;font-size:.9rem}
+  .nav .btn{padding:0 12px;font-size:.84rem;margin-inline-start:4px}
+  .logo .wm{font-size:.95rem;letter-spacing:.16em}
+  html[lang="fr"] .nav .links{gap:12px;font-size:.86rem}
+}
+@media (min-width:860px) and (max-width:1023px){html[lang="fr"] .logo .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

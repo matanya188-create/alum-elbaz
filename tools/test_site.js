@@ -3,12 +3,12 @@
 const { createRequire } = require("module"); const path = require("path"); const fs = require("fs");
 const req = createRequire(path.join(process.argv[2], "package.json"));
 const puppeteer = req("puppeteer-core"); const axeSrc = fs.readFileSync(req.resolve("axe-core/axe.min.js"), "utf8");
-const BASE = "http://127.0.0.1:5180/"; const SHOTS = path.join(__dirname, "..", "shots"); fs.mkdirSync(SHOTS, { recursive: true });
+const BASE = process.env.AE_BASE || "http://127.0.0.1:5180/"; /* AE_BASE: עותק עבודה אחר שמוגש בפורט אחר */ const SHOTS = path.join(__dirname, "..", "shots"); fs.mkdirSync(SHOTS, { recursive: true });
 const out = []; let failed = 0;
 const check = (n, ok, info) => { out.push((ok ? "PASS " : "FAIL ") + n + (info !== undefined && info !== "" ? "  :: " + (typeof info === "string" ? info : JSON.stringify(info)) : "")); if (!ok) failed++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new", args: ["--no-first-run"] });
+  const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new", args: ["--no-first-run", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"] });
   const errors = [];
   async function open(url, w, h, opts) {
     const ctx = await browser.createBrowserContext(); const p = await ctx.newPage();
@@ -309,6 +309,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-screens-\d+$/.test(s.got[13]), s.got);
   check("מדידה: נשלחת רק לכתובת של GoatCounter, לא נספרת בסביבת הבדיקה, ושליחה לאתר אחר נחסמת", s.tag === 1 && /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count\?p=x&/.test(s.url) && /&e=true&/.test(s.url) && s.filt === "localhost" && s.blocked >= 1, s);
+  await p.browserContext().close();
+  // ----- עמוד ההדמיה התלת-ממדית -----
+  for (const lang of ["he", "en", "fr"]) for (const [w, h] of [[320, 640], [390, 844], [900, 1000], [1440, 900]]) {
+    p = await open("sim.html?lang=" + lang, w, h, { reduce: true });
+    const okEng = await p.waitForFunction("window.__sim", { timeout: 120000 }).then(() => true).catch(() => false);
+    s = await p.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll(".langs,script").forEach(e => e.remove());
+      return { heb: document.documentElement.lang === "he" ? [] : (c.textContent.match(/[א-ת]{2,}/g) || []).slice(0, 5), hebAttr: document.documentElement.lang === "he" ? [] : [...document.querySelectorAll("[aria-label],[title]")].map(e => (e.getAttribute("aria-label") || "") + (e.getAttribute("title") || "")).filter(t => /[א-ת]/.test(t)).slice(0, 3),
+        sw: document.querySelectorAll("#sim-c .sw").length, bar: !document.getElementById("sim-bar").hidden, load: document.getElementById("sim-load").hidden, no: document.getElementById("sim-no").hidden, title: document.title, small: [...document.querySelectorAll(".simp button, .simp input, #sim-wa")].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 40).length }; });
+    const o = await overflow(p);
+    check("הדמיה " + lang + " " + w + ": המנוע נטען, 46 גוונים, אין גלישה, אין שארית עברית, כפתורים בגודל מגע", okEng && s.sw === 46 && s.bar && s.load && s.no && o.over <= 1 && !o.cut.length && !s.heb.length && !s.hebAttr.length && !s.small, { s, o });
+    if (w === 390 || w === 1440) await axe(p, "הדמיה " + lang + " " + w);
+    await p.browserContext().close();
+  }
+  p = await open("sim.html?p=ws&s=9000&n=3&w=240&h=130&c=40I&d=toright&g=frost&b=1", 390, 844, { reduce: true }); await p.waitForFunction("window.__sim", { timeout: 120000 });
+  s = await p.evaluate(() => ({ p: document.querySelector('#sim-p [aria-pressed="true"]').dataset.v, ser: document.querySelector('#sim-s [aria-pressed="true"]').dataset.v, n: document.querySelector('#sim-n [aria-pressed="true"]').dataset.v, w: document.getElementById("sim-w").value, c: document.querySelector('#sim-c [aria-pressed="true"]').dataset.v, d: document.querySelector('#sim-d [aria-pressed="true"]').dataset.v, g: document.querySelector('#sim-g [aria-pressed="true"]').dataset.v, b: document.querySelector('#sim-b [aria-pressed="true"]').dataset.v, info: window.__sim.info(), wa: decodeURIComponent(document.getElementById("sim-wa").href.split("text=")[1]) }));
+  check("הדמיה: קישור משחזר את כל הבחירות (מוצר, כנפיים, מידות, צבע, כיוון, זכוכית, ארגז)", s.p === "ws" && s.ser === "9000" && s.n === "3" && s.w === "240" && s.c === "40I" && s.d === "toright" && s.g === "frost" && s.b === "1" && s.info.wings === 3 && s.info.op === "slide", s);
+  check("הדמיה: הודעת הוואטסאפ כוללת תיאור, צבע וקישור משחזר לאתר", s.wa.split("\n").length === 5 && /עם תריס גלילה חשמלי, הפעלה מימין/.test(s.wa) && /חלון הזזה, קליל 9000, 3 כנפיים, 240×130/.test(s.wa) && /גרפיט גס · 40I/.test(s.wa) && /^https:\/\/alum-elbaz\.co\.il\/sim\.html\?p=ws&s=9000&n=3&w=240&h=130&c=40I&d=toright&g=frost&b=1$/.test(s.wa.split("\n")[4]), s.wa);
+  s = await p.evaluate(() => ({ shut: !document.getElementById("sim-shut").hidden, op: !document.getElementById("sim-fo").hidden, info: window.__sim.info() }));
+  await p.click("#sim-shut"); await p.evaluate(() => window.__sim.whenIdle());
+  s.down = await p.evaluate(() => ({ d: window.__sim.info().shutterDown, pressed: document.getElementById("sim-shut").getAttribute("aria-pressed") }));
+  await p.evaluate(() => { document.querySelector('#sim-p [data-v="vit"]').click(); document.querySelector('#sim-b [data-v="1"]').click(); document.querySelector('#sim-o [data-v="rope"]').click(); document.querySelector('#sim-os [data-v="left"]').click(); });
+  s.vit = await p.evaluate(() => ({ q: location.search, sh: window.__sim.info().shutter, wa: decodeURIComponent(document.getElementById("sim-wa").href.split("text=")[1]) }));
+  check("הדמיה: תריס גלילה בכל מוצר (גם ויטרינה), כפתור הורדה והרמה, והפעלה חשמלית או ידנית שנכנסת לקישור ולהודעה", s.shut && s.op && s.info.shutter && s.down.d === 1 && s.down.pressed === "true" && s.vit.sh && /b=1&o=rope&os=left/.test(s.vit.q) && /ידני \(רצועה\), הפעלה משמאל/.test(s.vit.wa), s);
+  await p.evaluate(() => document.querySelector('#sim-p [data-v="ws"]').click());
+  await p.click("#sim-open"); await p.evaluate(() => window.__sim.whenIdle());
+  await p.evaluate(() => document.querySelector('#sim-p [data-v="wh"]').click());
+  s = await p.evaluate(() => ({ open: document.getElementById("sim-open").getAttribute("aria-pressed"), tilt: !document.getElementById("sim-tilt").hidden, dir: document.getElementById("sim-fd").hidden, n: [...document.querySelectorAll("#sim-n .chip")].filter(b => !b.hidden).map(b => b.dataset.v).join(","), q: location.search, info: window.__sim.info() }));
+  check("הדמיה: החלפת מוצר מעדכנת את הפקדים (חלון ציר: קיפ מוצג, כיוון הזזה מוסתר, כנפיים 0/1/2) ואת הכתובת", s.tilt && s.dir && s.n === "0,1,2" && s.info.canTilt && /p=wh&s=4500&n=1/.test(s.q) && s.open === "false", s);
+  s = await p.evaluate(() => { document.querySelector('#sim-p [data-v="vit"]').click(); const n = [...document.querySelectorAll("#sim-n .chip")].filter(b => !b.hidden).map(b => b.dataset.v).join(","); const ser = [...document.querySelectorAll("#sim-s .chip")].filter(b => !b.hidden).map(b => b.dataset.v).join(","); document.querySelector('#sim-s [data-v="2200"]').click(); return { n, ser, q: location.search, wa: decodeURIComponent(document.getElementById("sim-wa").href.split("text=")[1]) }; });
+  check("הדמיה: בוויטרינה אין 6 כנפיים, ואפשר לבחור סדרת פרופיל שנכנסת לקישור ולהודעה", s.n === "2,3,4" && s.ser === "9000,9200,9400,2200,7300" && /s=2200/.test(s.q) && /קליל 2200/.test(s.wa), s);
+  await p.browserContext().close();
+  p = await open('sim.html?p=<img src=x onerror=alert(1)>&n=99&w=999999&h=-5&c="><script>alert(1)</script>&d=javascript:alert(1)&g=zz', 390, 844, { reduce: true }); await p.waitForFunction("window.__sim", { timeout: 120000 });
+  s = await p.evaluate(() => ({ q: location.search, imgs: document.querySelectorAll('img[src="x"]').length, scripts: [...document.scripts].filter(x => !x.src).length, wa: decodeURIComponent(document.getElementById("sim-wa").href.split("text=")[1]), w: document.getElementById("sim-w").value }));
+  check("הדמיה: ערכים זרים בכתובת מנוטרלים (רשימה סגורה וטווח מספרים), שום קוד לא נכנס לדף או להודעה", s.q === "?p=vit&s=9000&n=4&w=600&h=200&c=95F&d=center" && !s.imgs && !s.scripts && !/[<>]|javascript|script/i.test(s.wa) && s.w === "600", s);
+  await p.browserContext().close();
+  { const ctx = await browser.createBrowserContext(); p = await ctx.newPage(); await p.setViewport({ width: 390, height: 844 });
+    await p.evaluateOnNewDocument(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; });
+    await p.goto(BASE + "sim.html", { waitUntil: "networkidle0" }); await sleep(800);
+    s = await p.evaluate(() => ({ no: !document.getElementById("sim-no").hidden, load: document.getElementById("sim-load").hidden, cv: document.getElementById("sim-cv").hidden, eng: typeof AE3D, wa: document.getElementById("sim-wa").href.indexOf("https://wa.me/972543547192") === 0 }));
+    check("הדמיה בלי WebGL: הודעה ברורה, המנוע לא נטען, וכפתור הוואטסאפ עדיין עובד", s.no && s.load && s.cv && s.eng === "undefined" && s.wa, s); await ctx.close(); }
+  p = await open("index.html", 1440, 900);
+  s = await p.evaluate(() => ({ nav: [...document.querySelectorAll('.nav .links a[href^="sim.html"]')].length, cta: !!document.querySelector('.simcta a[href^="sim.html"]'), eng: [...document.scripts].some(x => /ae3d|sim\.js/.test(x.src)) }));
+  check("עמוד הבית: קישור להדמיה בתפריט וכפתור בסעיף השירותים, והמנוע הכבד לא נטען בעמוד הבית", s.nav === 1 && s.cta && !s.eng, s);
   await p.browserContext().close();
   // ----- קישורים ואבטחה -----
   p = await open("index.html", 1440, 900);
