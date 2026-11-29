@@ -161,6 +161,10 @@ html:has(.mnav.open) .fsb,html.lb-open .fsb{display:none}
 .fab.wa{inset-inline-start:16px;background:#12803f;color:#fff}
 /* אינסטגרם: מעל כפתור ה-WhatsApp, בצבעי המותג */
 .fab.ig{inset-inline-start:16px;bottom:86px;color:#fff;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.fab.sh{inset-inline-start:20px;bottom:156px;width:48px;height:48px;background:var(--bg2);color:var(--text);border:1px solid #4a5159}
+.fab.sh svg{width:22px;height:22px}
+.shmsg{position:fixed;inset-inline-start:16px;bottom:214px;z-index:9;max-width:min(80vw,300px);padding:10px 14px;border-radius:var(--r);background:var(--text);color:var(--bg);font-size:.92rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.shmsg[hidden]{display:none}
 .fab.acc{inset-inline-end:16px;background:var(--text);color:var(--bg)}
 .fab svg{width:28px;height:28px}
 

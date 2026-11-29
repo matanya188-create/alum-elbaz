@@ -363,6 +363,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   s = await p.evaluate(() => ({ skip: localStorage.getItem("skipgc"), msg: (document.querySelector(".gcmsg") || {}).textContent || "" }));
   check("#count-me: המכשיר חוזר להיספר", s.skip === null && /חזר להיספר/.test(s.msg), s);
   await p.browserContext().close();
+  // ----- כפתור שיתוף -----
+  for (const lang of ["he", "en", "fr"]) {
+    p = await open("index.html?lang=" + lang, 390, 844);
+    await p.evaluate(() => { window.__sh = null; navigator.share = d => { window.__sh = d; return Promise.resolve(); }; });
+    await p.click("#share");
+    s = await p.evaluate(() => { const b = document.getElementById("share"), r = b.getBoundingClientRect(), ig = document.querySelector(".fab.ig").getBoundingClientRect(); return { sh: window.__sh, label: b.getAttribute("aria-label"), size: r.width, above: r.bottom <= ig.top, heb: /[א-ת]/.test(b.getAttribute("aria-label") + (window.__sh ? window.__sh.text : "")) }; });
+    check("שיתוף " + lang + ": בטלפון נפתח חלון השיתוף של המכשיר עם כותרת, טקסט וקישור לדף; הכפתור מעל אינסטגרם ובגודל מגע", !!s.sh && /^http[^#]*\/(\?lang=(he|en|fr))?$/.test(s.sh.url) && !/#/.test(s.sh.url) && s.sh.text.length > 10 && s.size >= 44 && s.above && (lang === "he" || !s.heb), s);
+    await p.browserContext().close();
+  }
+  p = await open("sim.html?p=vit&s=9000", 1440, 900); await sleep(400);
+  await p.evaluate(() => { window.__clip = null; try { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); } catch (e) {} Object.defineProperty(navigator, "clipboard", { value: { writeText: v => { window.__clip = v; return Promise.resolve(); } }, configurable: true }); });
+  await p.click("#share"); await sleep(400);
+  s = await p.evaluate(() => ({ shown: !document.getElementById("shmsg").hidden, txt: document.getElementById("shmsg").textContent, clip: window.__clip }));
+  check("שיתוף במחשב: הקישור של הדף הנוכחי מועתק ומוצגת הודעה", s.shown && /הועתק/.test(s.txt) && /sim\.html\?p=vit&s=9000/.test(s.clip || ""), s);
+  await sleep(3500); check("שיתוף במחשב: ההודעה נעלמת לבד", await p.evaluate(() => document.getElementById("shmsg").hidden)); await p.browserContext().close();
   // ----- קישורים ואבטחה -----
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(() => ({ ext: [...document.querySelectorAll('a[target="_blank"]')].map(a => a.rel + " " + a.href), wa: [...document.querySelectorAll('a[href^="https://wa.me/"]')].length, tel: document.querySelector('a[href^="tel:"]').getAttribute("href"), inlineScripts: [...document.scripts].filter(x => !x.src).length, inlineStyle: document.querySelectorAll("[style]").length, forms: document.forms.length, extRes: performance.getEntriesByType("resource").map(r => r.name).filter(n => !n.startsWith(location.origin)), csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]').content }));

@@ -40,7 +40,7 @@
       "end.call": "Call us. We'd be happy to help :)", "end.mail": "Email", "end.igk": "Instagram", "end.easy": "Business page and reviews", "end.qr": "Scan the code with your phone to open our Instagram",
       "foot.co": "Alum Elbaz Ltd.", "foot.a11y": "Accessibility statement",
       "lb.label": "Image viewer", "lb.close": "Close", "lb.prev": "Previous image", "lb.next": "Next image", "lb.open": "Enlarge image", "lb.ask": "Interested? Send us this photo", "lb.msg": "Hi, I saw this project on your website and I'm interested in something similar:", "lb.pic": "photo",
-      "fs.on": "Full screen", "fs.off": "Exit full screen", "wa.label": "Message us on WhatsApp", "ig.label": "Our Instagram page", "acc.open": "Accessibility menu",
+      "fs.on": "Full screen", "fs.off": "Exit full screen", "wa.label": "Message us on WhatsApp", "sh.label": "Share this site", "sh.copied": "Link copied. Paste it anywhere to share.", "sh.text": "Alum Elbaz: premium aluminum windows, doors and glass walls", "ig.label": "Our Instagram page", "acc.open": "Accessibility menu",
       "acc.title": "Accessibility", "acc.fs": "Larger text", "acc.hc": "High contrast", "acc.ul": "Highlight links", "acc.nomo": "Stop animations", "acc.reset": "Reset", "acc.close": "Close",
       "st.title": "Accessibility statement | Alum Elbaz",
       "st.h1": "Accessibility statement",
@@ -147,7 +147,7 @@
       "end.call": "Appelez-nous, nous serons ravis de vous aider :)", "end.mail": "E-mail", "end.igk": "Instagram", "end.easy": "Fiche de l'entreprise et avis", "end.qr": "Scannez le code avec votre téléphone pour ouvrir notre Instagram",
       "foot.co": "Alum Elbaz Ltd.", "foot.a11y": "Déclaration d'accessibilité",
       "lb.label": "Visionneuse d'images", "lb.close": "Fermer", "lb.prev": "Image précédente", "lb.next": "Image suivante", "lb.open": "Agrandir l'image", "lb.ask": "Intéressé(e) ? Envoyez-nous cette photo", "lb.msg": "Bonjour, j'ai vu cette réalisation sur votre site et j'aimerais un projet similaire :", "lb.pic": "photo",
-      "fs.on": "Plein écran", "fs.off": "Quitter le plein écran", "wa.label": "Écrivez-nous sur WhatsApp", "ig.label": "Notre page Instagram", "acc.open": "Menu d'accessibilité",
+      "fs.on": "Plein écran", "fs.off": "Quitter le plein écran", "wa.label": "Écrivez-nous sur WhatsApp", "sh.label": "Partager le site", "sh.copied": "Lien copié. Collez-le pour le partager.", "sh.text": "Alum Elbaz : fenêtres, portes et baies vitrées en aluminium haut de gamme", "ig.label": "Notre page Instagram", "acc.open": "Menu d'accessibilité",
       "acc.title": "Accessibilité", "acc.fs": "Texte plus grand", "acc.hc": "Contraste élevé", "acc.ul": "Souligner les liens", "acc.nomo": "Arrêter les animations", "acc.reset": "Réinitialiser", "acc.close": "Fermer",
       "st.title": "Déclaration d'accessibilité | Alum Elbaz",
       "st.h1": "Déclaration d'accessibilité",
@@ -287,6 +287,20 @@
     mb.addEventListener("click", function () { var o = !mn.classList.contains("open"); mn.classList.toggle("open", o); mb.setAttribute("aria-expanded", String(o)); });
     each("#mnav a", function (a) { a.addEventListener("click", closeMenu); });
   }
+
+  /* ---- שיתוף האתר: חלון השיתוף של המכשיר; בלי תמיכה (רוב המחשבים) - העתקת הקישור והודעה קצרה ---- */
+  (function () {
+    var b = document.getElementById("share"), msg = document.getElementById("shmsg"), tx = document.getElementById("sh-text"), tm = 0;
+    if (!b) return;
+    function done() { msg.hidden = false; clearTimeout(tm); tm = setTimeout(function () { msg.hidden = true; }, 3200); }
+    function manual(url) { try { window.prompt("", url); } catch (e) {} }
+    b.addEventListener("click", function () {
+      var url = location.href.split("#")[0], data = { title: document.title, text: tx ? tx.textContent : "", url: url };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, function () { manual(url); }); return; }
+      manual(url);
+    });
+  })();
 
   /* ---- תפריט נגישות ---- */
   var ab = document.querySelector(".fab.acc"), ap = document.getElementById("acc-panel");
