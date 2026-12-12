@@ -339,6 +339,7 @@ SIMP = '''
         <fieldset id="sim-fos"><legend data-i18n="sim.os">צד ההפעלה (במבט מבפנים)</legend>%(shside)s</fieldset>
         <fieldset><legend data-i18n="sim.glass">זכוכית</legend>%(glass)s</fieldset>
         <fieldset id="sim-fh"><legend data-i18n="sim.handle">ידית</legend>%(handle)s</fieldset>
+        <fieldset id="sim-fhf"><legend data-i18n="sim.hfin">גוון הידית</legend>%(hfin)s</fieldset>
         <fieldset><legend><span data-i18n="sim.color">צבע פרופיל</span><span class="cn" id="sim-cn"></span></legend>
           <div class="sws" id="sim-c"></div>
           <p class="sim-note" data-i18n="sim.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד; לבחירה סופית רואים מניפה אמיתית.</p>
@@ -360,7 +361,8 @@ SIMP = '''
     box=chips("sim-b", [("0", "sim.b0", "בלי"), ("1", "sim.b1", "עם תריס")]),
     shside=chips("sim-os", [("right", "sim.osr", "ימין"), ("left", "sim.osl", "שמאל")]),
     shop=chips("sim-o", [("electric", "sim.oe", "חשמלי"), ("rope", "sim.or", "ידני, עם רצועה")]),
-    handle=chips("sim-hd", [("recess", "sim.hd.recess", "שקועה 1084"), ("pull", "sim.hd.pull", "ידית משיכה"), ("lever", "sim.hd.lever", "מנוף BAU XL"), ("classic", "sim.hd.classic", "CLASSIC"), ("bau", "sim.hd.bau", "BAU"), ("belgian", "sim.hd.belgian", "בלגית")]),
+    handle=chips("sim-hd", [("q10", "", "Q-10"), ("laser", "", "LASER"), ("astra", "", "ASTRA"), ("bauhaus", "", "BAUHAUS"), ("qmini", "", "Q-Mini"), ("dror", "sim.hd.dror", "דרור"), ("xl-bauhaus", "", "BAUHAUS 3479"), ("xl-laser", "", "LASER 3477"), ("xl-qmini", "", "Q-Mini 3492"), ("recess", "sim.hd.recess", "שקועה"), ("pull", "sim.hd.pull", "ידית משיכה")]),
+    hfin=chips("sim-hf", [("black", "sim.hf.black", "שחור"), ("chrome", "sim.hf.chrome", "כרום"), ("natural", "sim.hf.natural", "אלגון טבעי"), ("brass", "sim.hf.brass", "פליז עתיק"), ("white", "sim.hf.white", "לבן")]),
     glass=chips("sim-g", [("clear", "sim.g.c", "שקופה"), ("frost", "sim.g.f", "חלבית"), ("tint", "sim.g.t", "כהה")]))
 simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | אלום אלבז", desc="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.", tk=' data-title-key="sim.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
            + nav(False) + SIMP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="sim.js?v=%s" defer></script>\n<script src="site.js' % ver("sim.js")))

@@ -14,17 +14,18 @@
     door: { kind: "door", op: "hinge", family: "standard", s: ["4500", "5500", "4300"], n: [1, 2], dn: 1, w: [80, 220, 95], h: [200, 250, 215], box: 1 }
   };
   var DIRS = ["center", "toright", "toleft"], GLASS = ["clear", "frost", "tint"];
-  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "" }, V = null, open = false, mode = "turn", night = false, shut = false;
+  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "", hf: "black" }, V = null, open = false, mode = "turn", night = false, shut = false;
   var clampN = function (v, r) { v = Math.round(parseFloat(v)); return isFinite(v) ? Math.max(r[0], Math.min(r[1], v)) : r[2]; };
 
   /* הידיות שמתאימות לכל סדרה, לפי קטלוגי קליל. אותה טבלה כמו במנוע (handleOptions); הראשונה היא ברירת המחדל */
   function hopts(pr, ser) {
-    var f = { "7300": "belgian", "4300": "belgian", "4100": "belgian", "4350": "belgian", "5600": "minimal", "9400": "minimal", "2200": "heavy" }[ser] || pr.family;
-    if (pr.op === "hinge") return f === "belgian" ? ["belgian", "classic"] : f === "minimal" ? ["bau", "classic"] : ["classic", "bau"];
-    if (f === "belgian") return ["belgian", "recess"];
-    if (pr.kind === "vitrina") return f === "minimal" ? ["lever", "recess"] : ["lever", "pull", "recess"];
-    return f === "heavy" ? ["lever", "recess"] : f === "minimal" ? ["recess", "lever"] : ["recess", "pull"];
+    var belg = ["4300", "4100", "4350", "7300"].indexOf(ser) >= 0;
+    if (pr.op === "hinge") return belg ? ["dror", "q10", "laser", "astra"] : ser === "5600" ? ["q10", "laser", "bauhaus", "astra"] : ["q10", "laser", "astra", "bauhaus", "qmini"];
+    if (pr.kind === "vitrina" || ser === "2200") return ["xl-bauhaus", "xl-laser", "xl-qmini", "recess"];
+    return ["recess", "pull"];
   }
+  /* גוון ברירת המחדל של הידית: שחור על פרופיל כהה, כרום על בהיר, פליז עתיק לידית הבלגית */
+  var FINS = ["black", "chrome", "natural", "brass", "white"];
   function fix() {   /* מיישר את המצב לכללי המוצר שנבחר */
     var pr = P[S.p]; if (!pr) { S.p = "vit"; pr = P.vit; }
     if (pr.n.indexOf(S.n) < 0) S.n = pr.dn;
@@ -34,6 +35,7 @@
     if (S.d === "center" && S.n < 4) S.d = "toleft";
     if (GLASS.indexOf(S.g) < 0) S.g = "clear";
     if (hopts(pr, S.s).indexOf(S.hd) < 0) S.hd = hopts(pr, S.s)[0];
+    if (FINS.indexOf(S.hf) < 0) S.hf = "black";
     S.b = pr.box && S.b ? 1 : 0;
     if (S.o !== "rope") S.o = "electric";
     if (S.os !== "left") S.os = "right";
@@ -50,6 +52,7 @@
     if (q.has("d")) S.d = q.get("d");
     if (q.has("g")) S.g = q.get("g");
     if (q.has("hd")) S.hd = q.get("hd");
+    if (q.has("hf")) S.hf = q.get("hf");
     S.b = q.get("b") === "1" ? 1 : 0;
     if (q.has("o")) S.o = q.get("o");
     if (q.has("os")) S.os = q.get("os");
@@ -59,13 +62,14 @@
     if (pr.dir && S.n >= 2) a.push("d=" + S.d);
     if (S.g !== "clear") a.push("g=" + S.g);
     if (S.n > 0 && S.hd !== hopts(pr, S.s)[0]) a.push("hd=" + S.hd);
+    if (S.n > 0 && S.hf !== "black") a.push("hf=" + S.hf);
     if (S.b) a.push("b=1");
     if (S.b && S.o === "rope") a.push("o=rope");
     if (S.b && S.os === "left") a.push("os=left");
     return a.join("&");
   }
   function spec() {
-    var pr = P[S.p], o = { kind: pr.kind, op: pr.op, family: pr.family, series: S.s, tilt: !!pr.tilt, wings: S.n, w: S.w, h: S.h, color: S.c, glass: S.g, box: !!S.b, shutterOp: S.o, shutterSide: S.os, openDir: S.d, handle: S.hd, handleOn: true, handleHex: pr.family === "belgian" ? "#2a2b2e" : "#c6c9cd" };
+    var pr = P[S.p], o = { kind: pr.kind, op: pr.op, family: pr.family, series: S.s, tilt: !!pr.tilt, wings: S.n, w: S.w, h: S.h, color: S.c, glass: S.g, box: !!S.b, shutterOp: S.o, shutterSide: S.os, openDir: S.d, handle: S.hd, handleFinish: S.hf, handleOn: true, handleHex: pr.family === "belgian" ? "#2a2b2e" : "#c6c9cd" };
     if (pr.grid) { o.hLines = [{ f: 1 / 3, w: -1 }, { f: 2 / 3, w: -1 }]; o.vLines = S.n === 2 ? [0.25, 0.75] : S.n === 1 ? [0.5] : [1 / 3, 2 / 3]; }
     return o;
   }
@@ -88,6 +92,7 @@
     each("#sim-o .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.o)); });
     each("#sim-g .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.g)); });
     var ho = hopts(pr, S.s); $("sim-fh").hidden = S.n === 0;
+    $("sim-fhf").hidden = S.n === 0; each("#sim-hf .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.hf)); });
     each("#sim-hd .chip", function (b) { var v = b.getAttribute("data-v"); b.hidden = ho.indexOf(v) < 0; b.setAttribute("aria-pressed", String(v === S.hd)); });
     [["w", pr.w], ["h", pr.h]].forEach(function (x) { var r = $("sim-" + x[0]); r.min = x[1][0]; r.max = x[1][1]; r.value = S[x[0]]; $("sim-" + x[0] + "o").textContent = S[x[0]]; });
     each("#sim-c .sw", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.c)); });
@@ -95,7 +100,7 @@
     link();
   }
   /* קישור הוואטסאפ: תיאור ההדמיה + קישור שמשחזר אותה. גם הכתובת בדפדפן מתעדכנת, כדי שאפשר יהיה להעתיק אותה. */
-  function handleName() { var t = ""; each('#sim-hd .chip[aria-pressed="true"]', function (b) { t = b.textContent; }); return t; }
+  function handleName() { var t = ""; each('#sim-hd .chip[aria-pressed="true"]', function (b) { t = b.textContent; }); each('#sim-hf .chip[aria-pressed="true"]', function (b) { t += ", " + b.textContent; }); return t; }
   function link() {
     var q = query(), lang = d.documentElement.lang, NL = String.fromCharCode(10), c = colorOf(S.c);
     var prod = ""; each('#sim-p .chip[aria-pressed="true"]', function (b) { prod = b.textContent; });
@@ -126,7 +131,7 @@
     if (key === "p") { var pr = P[S.p]; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; open = false; }
     if (key === "n" && S.p === "door") S.w = S.n === 2 ? 180 : 95;
     apply(); }); }
-  group("sim-p", "p"); group("sim-s", "s"); group("sim-n", "n", 1); group("sim-d", "d"); group("sim-b", "b", 1); group("sim-g", "g"); group("sim-hd", "hd"); group("sim-o", "o"); group("sim-os", "os"); group("sim-c", "c");
+  group("sim-p", "p"); group("sim-s", "s"); group("sim-n", "n", 1); group("sim-d", "d"); group("sim-b", "b", 1); group("sim-g", "g"); group("sim-hd", "hd"); group("sim-hf", "hf"); group("sim-o", "o"); group("sim-os", "os"); group("sim-c", "c");
   ["w", "h"].forEach(function (k) { $("sim-" + k).addEventListener("input", function () { S[k] = this.value; apply(); }); });
   function toggle(m) { if (!V) return; if (open && mode === m) open = false; else { open = true; mode = m; } V.setOpen(open ? 1 : 0, mode); bar(); }
   $("sim-open").addEventListener("click", function () { toggle("turn"); });
@@ -152,7 +157,7 @@
   s.onload = function () {
     try {
       var base = "assets/sim/";
-      V = AE3D.mount(cv, { textures: { wall: base + "wall.jpg", floor: base + "floor.jpg", pavers: base + "pavers.jpg", stucco: base + "stucco.jpg" }, onLost: fail });
+      V = AE3D.mount(cv, { textures: { wall: base + "wall.jpg", floor: base + "floor_oak.jpg", floorRx: 4.2, floorRy: 3.5, pavers: base + "pavers.jpg", stucco: base + "stucco.jpg", backdrop: base + "garden_day.jpg", backdropEve: base + "garden_eve.jpg", backdropBase: 0.425, roomWall: base + "room_wall.jpg", roomWallAspect: 2.4 }, onLost: fail });
       swatches(); apply();
       $("sim-load").hidden = true; $("sim-bar").hidden = false; window.__sim = V;
     } catch (e) { fail(); }
