@@ -63,7 +63,7 @@
     <p class="lead" data-i18n="sim.lead">בוחרים מוצר, מידות וצבע, פותחים וסוגרים, ושולחים לנו לקבלת הצעת מחיר.</p>
     <div class="sim-grid">
       <div class="sim-stage" id="sim-stage">
-        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=d5f934c5"></canvas>
+        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=f8aca86e"></canvas>
         <p class="sim-msg" id="sim-load" data-i18n="sim.load">טוען את ההדמיה…</p>
         <p class="sim-msg" id="sim-no" hidden data-i18n="sim.no">המכשיר הזה לא מציג תלת־ממד. אפשר לראות את העבודות שלנו בגלריה, או לשלוח לנו הודעה.</p>
         <div class="sim-bar" id="sim-bar" hidden>
@@ -90,13 +90,14 @@
         <fieldset id="sim-fo"><legend data-i18n="sim.op">הפעלת התריס</legend><div class="chips" id="sim-o"><button type="button" class="chip" data-v="electric" aria-pressed="false" data-i18n="sim.oe">חשמלי</button><button type="button" class="chip" data-v="rope" aria-pressed="false" data-i18n="sim.or">ידני, עם רצועה</button></div></fieldset>
         <fieldset id="sim-fos"><legend data-i18n="sim.os">צד ההפעלה (במבט מבפנים)</legend><div class="chips" id="sim-os"><button type="button" class="chip" data-v="right" aria-pressed="false" data-i18n="sim.osr">ימין</button><button type="button" class="chip" data-v="left" aria-pressed="false" data-i18n="sim.osl">שמאל</button></div></fieldset>
         <fieldset><legend data-i18n="sim.glass">זכוכית</legend><div class="chips" id="sim-g"><button type="button" class="chip" data-v="clear" aria-pressed="false" data-i18n="sim.g.c">שקופה</button><button type="button" class="chip" data-v="frost" aria-pressed="false" data-i18n="sim.g.f">חלבית</button><button type="button" class="chip" data-v="tint" aria-pressed="false" data-i18n="sim.g.t">כהה</button></div></fieldset>
+        <fieldset id="sim-fh"><legend data-i18n="sim.handle">ידית</legend><div class="chips" id="sim-hd"><button type="button" class="chip" data-v="recess" aria-pressed="false" data-i18n="sim.hd.recess">שקועה 1084</button><button type="button" class="chip" data-v="pull" aria-pressed="false" data-i18n="sim.hd.pull">ידית משיכה</button><button type="button" class="chip" data-v="lever" aria-pressed="false" data-i18n="sim.hd.lever">מנוף BAU XL</button><button type="button" class="chip" data-v="classic" aria-pressed="false" data-i18n="sim.hd.classic">CLASSIC</button><button type="button" class="chip" data-v="bau" aria-pressed="false" data-i18n="sim.hd.bau">BAU</button><button type="button" class="chip" data-v="belgian" aria-pressed="false" data-i18n="sim.hd.belgian">בלגית</button></div></fieldset>
         <fieldset><legend><span data-i18n="sim.color">צבע פרופיל</span><span class="cn" id="sim-cn"></span></legend>
           <div class="sws" id="sim-c"></div>
           <p class="sim-note" data-i18n="sim.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד; לבחירה סופית רואים מניפה אמיתית.</p>
         </fieldset>
         <a class="btn primary" id="sim-wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" data-i18n="sim.send">שלחו לי הצעת מחיר על זה</a>
         <p class="sim-note" data-i18n="sim.note2">ההדמיה להמחשה בלבד. המידות והפרטים הסופיים נקבעים במדידה אצלכם.</p>
-        <span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
+        <span hidden id="sim-t-handle" data-i18n="sim.handle">ידית</span><span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
       </div>
     </div>
     <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
@@ -124,7 +125,7 @@
   </div>
 </div>
 <script data-goatcounter="https://alumelbaz.goatcounter.com/count" src="gc.js?v=2293a56d" defer></script>
-<script src="sim.js?v=a3558f0e" defer></script>
-<script src="site.js?v=0c622e73" defer></script>
+<script src="sim.js?v=b031339c" defer></script>
+<script src="site.js?v=ed970bc3" defer></script>
 </body>
 </html>
