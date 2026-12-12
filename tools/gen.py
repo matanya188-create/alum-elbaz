@@ -399,8 +399,16 @@ TRACKP = '''
       <div class="tr-acts">
         <a href="tel:+972543547192"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span data-i18n="tr.call">התקשרו אלינו</span></a>
         <a class="wa" href="%(wa)s" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.400-4.200A8 8 0 1 1 8.300 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .800c-.800-.400-1.600-1.200-2-2l.800-1-1-2z"/></svg><span>WhatsApp</span></a>
-        <button type="button" id="tr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span data-i18n="tr.exit">יציאה</span></button>
+        <button type="button" id="tr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span data-i18n="tr.exit">התנתק/י</span></button>
       </div>
+      <dialog id="tr-ask" aria-labelledby="tr-ask-h">
+        <h2 id="tr-ask-h" data-i18n="tr.ask">להתנתק מהאזור האישי?</h2>
+        <p data-i18n="tr.askb">בכניסה הבאה תצטרכו להקליד שוב את מספר הטלפון ולקבל קוד חדש ב-SMS.</p>
+        <div class="tr-askb">
+          <button type="button" class="btn primary" id="tr-ask-no" data-i18n="tr.stay">להישאר מחובר/ת</button>
+          <button type="button" class="btn" id="tr-ask-yes" data-i18n="tr.exit">התנתק/י</button>
+        </div>
+      </dialog>
     </div>
     <div id="tr-t" hidden>%(spans)s</div>
   </div>

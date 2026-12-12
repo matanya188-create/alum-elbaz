@@ -77,11 +77,16 @@ box.fcode.addEventListener("submit", async ev => {
 });
 $("tr-back").addEventListener("click", () => { pending = null; fail(""); show("fin"); $("tr-phone").focus(); });
 /* יציאה: מנקים את המסך ואת השם השמור, מתנתקים, וחוזרים לעמוד הבית (השפה נשמרת במכשיר). */
-$("tr-exit").addEventListener("click", async () => {
+const ask = $("tr-ask");
+$("tr-exit").addEventListener("click", () => { if (ask.showModal) ask.showModal(); else leave(); });
+$("tr-ask-no").addEventListener("click", () => ask.close());
+ask.addEventListener("click", ev => { if (ev.target === ask) ask.close(); });
+$("tr-ask-yes").addEventListener("click", () => { ask.close(); leave(); });
+async function leave() {
   orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe("");
   if (DEMO) { try { localStorage.removeItem("ae_demo_ph"); } catch (e) {} } else { try { await signOut(auth); } catch (e) {} }
   location.assign("./");
-});
+}
 
 /* קריאה אחת מהשרת: רק מסמכים שהמספר שלהם הוא המספר שאומת. השרת דוחה כל שאילתה אחרת. */
 async function load(user) {
@@ -164,7 +169,7 @@ window.addEventListener("afterprint", () => { d.documentElement.classList.remove
 if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) render(); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
 /* אתר הבדיקה: נשארים מחוברים בין עמודים, כמו שהכניסה האמיתית נשמרת במכשיר עד "יציאה". */
-if (DEMO) { let sp = ""; try { sp = normPhone(localStorage.getItem("ae_demo_ph") || "") || ""; } catch (e) {}
+if (DEMO) { let sp = ""; try { sp = normPhone(localStorage.getItem("ae_demo_ph") || "") || (localStorage.getItem("ae_me") ? "+972500000000" : ""); } catch (e) {}
   if (sp) { phone = sp; orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); } else show("fin"); }
 else onAuthStateChanged(auth, async user => {
   fail("");

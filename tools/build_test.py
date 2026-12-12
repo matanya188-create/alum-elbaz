@@ -2,7 +2,8 @@
 # בונה עותק של האתר לאתר הבדיקה (מאגר נפרד ב-GitHub Pages): בלי מדידה, בלי אינדוקס בגוגל, בלי CNAME,
 # ועם נתוני דוגמה בעמוד מעקב ההזמנה (track-demo.js) במקום פנייה לשרת.
 # הרצה: python tools/build_test.py <תיקיית יעד>   (מתוך תיקיית האתר). בסיום האתר הרגיל נבנה מחדש כרגיל.
-import io, os, re, shutil, subprocess, sys
+import io, os, re, shutil, subprocess, sys, time
+BUILD = time.strftime("%Y%m%d-%H%M%S")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1])
 assert os.path.basename(OUT) == "alum-elbaz-test", "תיקיית היעד חייבת להיקרא alum-elbaz-test"
@@ -23,7 +24,24 @@ try:
         p = os.path.join(OUT, f); s = io.open(p, encoding="utf-8").read()
         if 'name="robots"' not in s: s = s.replace('<meta name="referrer"', '<meta name="robots" content="noindex, nofollow">\n<meta name="referrer"', 1)
         if f == "track.html": s = s.replace('<script type="module" src="track.js', '<script src="track-demo.js"></script>\n<script type="module" src="track.js', 1)
+        # רענון אוטומטי: GitHub שומר כל עמוד כעשר דקות בדפדפן. fresh.js בודק מול ver.txt אם העמוד ישן, ואם כן טוען אותו מחדש.
+        if "connect-src" in s: s = s.replace("connect-src ", "connect-src 'self' ", 1)
+        else: s = s.replace("font-src 'self';", "font-src 'self'; connect-src 'self';", 1)
+        s = s.replace('<script src="boot.js', '<script src="fresh.js" data-b="%s"></script>\n<script src="boot.js' % BUILD, 1)
+        assert "fresh.js" in s and "connect-src 'self'" in s, f
         io.open(p, "w", encoding="utf-8", newline="\n").write(s)
+    io.open(os.path.join(OUT, "ver.txt"), "w", encoding="utf-8", newline="\n").write(BUILD)
+    io.open(os.path.join(OUT, "fresh.js"), "w", encoding="utf-8", newline="\n").write(u'''/* אתר הבדיקה בלבד: אם העמוד שבדפדפן ישן מהגרסה שבשרת, טוענים אותו מחדש פעם אחת. */
+(function () {
+  "use strict";
+  var b = document.currentScript.getAttribute("data-b");
+  fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+    v = v.trim(); if (!v || v === b) return;
+    try { if (sessionStorage.getItem("ae_fresh") === v) return; sessionStorage.setItem("ae_fresh", v); } catch (e) { return; }
+    location.reload();
+  }).catch(function () {});
+})();
+''')
     io.open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8", newline="\n").write("User-agent: *\nDisallow: /\n")
     io.open(os.path.join(OUT, "track-demo.js"), "w", encoding="utf-8", newline="\n").write(u'''/* אתר הבדיקה בלבד: נתוני דוגמה לעמוד מעקב ההזמנה. הקובץ הזה לא קיים באתר האמיתי. הקוד לכניסה: 123456 */
 (function () {

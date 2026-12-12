@@ -517,3 +517,13 @@ html.hc .nav .links a.me,html.hc .mnav a.me{color:#fff;border-color:#fff}
   html[lang="fr"] .nav .btn{padding:0 8px;font-size:.78rem}
   html[lang="fr"] .me-n{max-width:4ch}
 }
+
+/* חלון אישור התנתקות באזור האישי */
+#tr-ask{margin:auto;position:fixed;inset:0;height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:22px;padding:26px 22px 22px;width:min(420px,calc(100vw - 32px));background:var(--sheet);color:var(--ink);box-shadow:0 24px 70px rgba(8,20,40,.35);text-align:center}
+#tr-ask::backdrop{background:rgba(8,18,34,.55)}
+#tr-ask h2{font-size:1.25rem;margin:0 0 8px;color:var(--ink)}
+#tr-ask p{margin:0 0 20px;color:var(--ink2);line-height:1.6}
+.tr-askb{display:grid;gap:10px}
+.tr-askb .btn{width:100%;justify-content:center;min-height:48px}
+#tr-ask-yes{background:#fff;color:#b3261e;border:1.5px solid #b3261e}
+html.trprt #tr-ask{display:none}

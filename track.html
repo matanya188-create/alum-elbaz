@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="preload" href="fonts/plex-hebrew-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=188758e3">
+<link rel="stylesheet" href="styles.css?v=d83fdac3">
 <script src="boot.js?v=136ab58c"></script>
 </head>
 <body>
@@ -89,8 +89,16 @@
       <div class="tr-acts">
         <a href="tel:+972543547192"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span data-i18n="tr.call">התקשרו אלינו</span></a>
         <a class="wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.400-4.200A8 8 0 1 1 8.300 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .800c-.800-.400-1.600-1.200-2-2l.800-1-1-2z"/></svg><span>WhatsApp</span></a>
-        <button type="button" id="tr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span data-i18n="tr.exit">יציאה</span></button>
+        <button type="button" id="tr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span data-i18n="tr.exit">התנתק/י</span></button>
       </div>
+      <dialog id="tr-ask" aria-labelledby="tr-ask-h">
+        <h2 id="tr-ask-h" data-i18n="tr.ask">להתנתק מהאזור האישי?</h2>
+        <p data-i18n="tr.askb">בכניסה הבאה תצטרכו להקליד שוב את מספר הטלפון ולקבל קוד חדש ב-SMS.</p>
+        <div class="tr-askb">
+          <button type="button" class="btn primary" id="tr-ask-no" data-i18n="tr.stay">להישאר מחובר/ת</button>
+          <button type="button" class="btn" id="tr-ask-yes" data-i18n="tr.exit">התנתק/י</button>
+        </div>
+      </dialog>
     </div>
     <div id="tr-t" hidden><span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span><span data-k="done" data-i18n="tr.done">הושלם</span><span data-k="cur" data-i18n="tr.cur">בתהליך</span><span data-k="wait" data-i18n="tr.wait">ממתין</span><span data-k="ord" data-i18n="tr.ord">הזמנה</span><span data-k="hello" data-i18n="tr.hello">שלום,</span><span data-k="prog" data-i18n="tr.prog">התקדמות</span><span data-k="delivered" data-i18n="tr.delivered">הפרויקט נמסר</span><span data-k="upd" data-i18n="tr.upd">עדכון מהחברה</span><span data-k="eta" data-i18n="tr.eta">צפי להתקנה (משוער, לא סופי)</span><span data-k="next" data-i18n="tr.next">הפעולה הבאה</span><span data-k="wr" data-i18n="tr.wr">תעודת אחריות</span><span data-k="wr.name" data-i18n="tr.wr.name">שם הלקוח</span><span data-k="wr.no" data-i18n="tr.wr.no">מספר הזמנה</span><span data-k="wr.addr" data-i18n="tr.wr.addr">כתובת</span><span data-k="wr.title" data-i18n="tr.wr.title">תיאור העבודה</span><span data-k="wr.given" data-i18n="tr.wr.given">תאריך המסירה</span><span data-k="wr.until" data-i18n="tr.wr.until">האחריות בתוקף עד</span><span data-k="wr.txt" data-i18n="tr.wr.txt">אלום אלבז מעניקה אחריות לשנה אחת מיום המסירה על העבודה שבוצעה בהזמנה זו.</span><span data-k="wr.print" data-i18n="tr.wr.print">הדפסה או שמירה כ-PDF</span><span data-k="e.phone" data-i18n="tr.e.phone">מספר הטלפון לא תקין. מקלידים מספר נייד ישראלי, למשל 050-1234567.</span><span data-k="e.send" data-i18n="tr.e.send">לא הצלחנו לשלוח קוד כרגע. נסו שוב בעוד כמה דקות, או כתבו לנו ב-WhatsApp.</span><span data-k="e.many" data-i18n="tr.e.many">נשלחו יותר מדי בקשות מהמכשיר הזה. נסו שוב מאוחר יותר.</span><span data-k="e.code" data-i18n="tr.e.code">הקוד לא נכון. בדקו את ההודעה ונסו שוב.</span><span data-k="e.exp" data-i18n="tr.e.exp">תוקף הקוד פג. בקשו קוד חדש.</span><span data-k="e.load" data-i18n="tr.e.load">לא הצלחנו לטעון את ההזמנה. בדקו את החיבור לאינטרנט ונסו שוב.</span><span data-k="sent" data-i18n="tr.sent">שלחנו קוד למספר</span><span data-k="pctnote" data-i18n="tr.pctnote">האחוז מראה כמה שלבים הושלמו, ואינו התחייבות לזמן שנותר.</span><span data-k="wr.sub" data-i18n="tr.wr.sub">אחריות לשנה</span><span data-k="e.none" data-i18n="tr.e.none">לא מצאנו הזמנה על המספר הזה, ולכן לא נשלח קוד. בדקו שזה המספר שמסרתם לנו, או כתבו לנו ב-WhatsApp.</span><span data-k="wait1" data-i18n="tr.wait1">שולח…</span><span data-k="wait2" data-i18n="tr.wait2">בודק…</span></div>
   </div>
@@ -117,7 +125,7 @@
   </div>
 </div>
 <script data-goatcounter="https://alumelbaz.goatcounter.com/count" src="gc.js?v=2293a56d" defer></script>
-<script type="module" src="track.js?v=a2f64c9d"></script>
-<script src="site.js?v=3cf91059" defer></script>
+<script type="module" src="track.js?v=1eadf4ef"></script>
+<script src="site.js?v=cd764c47" defer></script>
 </body>
 </html>
