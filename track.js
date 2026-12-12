@@ -69,7 +69,7 @@ box.fin.addEventListener("submit", async ev => {
 box.fcode.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const code = $("tr-otp").value.replace(/\D/g, ""), btn = $("tr-go");
-  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); return; }
+  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); try { localStorage.setItem("ae_demo_ph", phone); } catch (e) {} return; }
   if (code.length !== 6 || !pending) { fail("e.code"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait2");
   try { await pending.confirm(code); pending = null; } catch (e) { const k = authErr(e); fail(k === "e.send" ? "e.code" : k); $("tr-otp").focus(); }
@@ -79,7 +79,7 @@ $("tr-back").addEventListener("click", () => { pending = null; fail(""); show("f
 /* יציאה: מנקים את המסך ואת השם השמור, מתנתקים, וחוזרים לעמוד הבית (השפה נשמרת במכשיר). */
 $("tr-exit").addEventListener("click", async () => {
   orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe("");
-  if (!DEMO) { try { await signOut(auth); } catch (e) {} }
+  if (DEMO) { try { localStorage.removeItem("ae_demo_ph"); } catch (e) {} } else { try { await signOut(auth); } catch (e) {} }
   location.assign("./");
 });
 
@@ -163,7 +163,9 @@ function render() {
 window.addEventListener("afterprint", () => { d.documentElement.classList.remove("trprt"); });
 if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) render(); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-if (DEMO) show("fin");
+/* אתר הבדיקה: נשארים מחוברים בין עמודים, כמו שהכניסה האמיתית נשמרת במכשיר עד "יציאה". */
+if (DEMO) { let sp = ""; try { sp = normPhone(localStorage.getItem("ae_demo_ph") || "") || ""; } catch (e) {}
+  if (sp) { phone = sp; orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); } else show("fin"); }
 else onAuthStateChanged(auth, async user => {
   fail("");
   if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; setMe(""); show("fin"); return; }
