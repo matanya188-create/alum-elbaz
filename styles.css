@@ -375,3 +375,7 @@ html.hc .sim-hint,html.hc .sim-note,html.hc .sim-msg,html.hc .simcta,html.hc .rn
   html[dir="ltr"] .hero .ph video{transform:none}
   .hero .ph::after,[dir="ltr"] .hero .ph::after{background:linear-gradient(to top,rgba(var(--scrim),1) 0%,rgba(var(--scrim),0) 22%)}
 }
+/* מסך צר: שורת הכפתורים של הפתיח נשארת מחוץ לעמודת הכפתורים הצפים (וואטסאפ, אינסטגרם, שיתוף), כדי שלא יכסו אותה */
+@media (max-width:859px),(max-aspect-ratio:1/1){.hero .cta{padding-inline-start:64px}}
+@media (max-width:359px){.hero .cta{padding-inline-end:60px}.hero .cta .btn{padding-inline:12px;font-size:.95rem}}
+@media (max-width:359px){.hero p{padding-inline-start:54px}}
