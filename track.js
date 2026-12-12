@@ -76,7 +76,12 @@ box.fcode.addEventListener("submit", async ev => {
   busy(btn, false);
 });
 $("tr-back").addEventListener("click", () => { pending = null; fail(""); show("fin"); $("tr-phone").focus(); });
-$("tr-exit").addEventListener("click", () => { if (DEMO) { orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe(""); show("fin"); return; } signOut(auth); });
+/* יציאה: מנקים את המסך ואת השם השמור, מתנתקים, וחוזרים לעמוד הבית (השפה נשמרת במכשיר). */
+$("tr-exit").addEventListener("click", async () => {
+  orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe("");
+  if (!DEMO) { try { await signOut(auth); } catch (e) {} }
+  location.assign("./");
+});
 
 /* קריאה אחת מהשרת: רק מסמכים שהמספר שלהם הוא המספר שאומת. השרת דוחה כל שאילתה אחרת. */
 async function load(user) {
