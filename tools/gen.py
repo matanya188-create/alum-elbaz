@@ -67,7 +67,7 @@ NAV = '''<header class="nav">
 </header>
 '''
 
-TAIL = '''<footer><div class="wrap brand"><img src="assets/logo-full.png" width="656" height="560" alt="Alum Elbaz Ltd." loading="lazy" decoding="async"></div><div class="wrap"><span>&copy; <span dir="ltr">2014-2026</span> <span data-i18n="foot.co">אלום אלבז בע״מ</span></span><a href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a></div></footer>
+TAIL = '''<footer><div class="wrap brand"><img src="assets/logo-full.png" width="656" height="560" alt="Alum Elbaz Ltd." loading="lazy" decoding="async"></div><div class="wrap"><span>&copy; <span dir="ltr">2014-2026</span> <span data-i18n="foot.co">אלום אלבז בע״מ</span></span><a href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a><a href="track.html" data-keep-lang data-i18n="foot.track">מעקב הזמנה</a></div></footer>
 
 <button type="button" class="fsb" id="fsb" aria-pressed="false" hidden><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span id="fsb-t">מסך מלא</span></button>
 <button type="button" class="fab sh" id="share" aria-label="שיתוף האתר" data-i18n-label="sh.label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></button>
@@ -368,6 +368,54 @@ simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | א�
            + nav(False) + SIMP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="sim.js?v=%s" defer></script>\n<script src="site.js' % ver("sim.js")))
 io.open(os.path.join(ROOT, "sim.html"), "w", encoding="utf-8", newline="\n").write(simpage)
 # קבצים למנועי חיפוש
+TRACKP = '''
+<main id="main" class="trk">
+  <header class="tr-hero">
+    <h1 data-i18n="tr.h1">מעקב הזמנה</h1>
+    <p data-i18n="tr.lead">כאן רואים באיזה שלב ההזמנה שלכם, מקליטת ההזמנה ועד המסירה.</p>
+  </header>
+  <div class="tr-wrap">
+    <section class="tr-sheet tr-first" id="tr-gate">
+      <p class="tr-msg" id="tr-load" role="status" data-i18n="tr.load">טוען…</p>
+      <form class="tr-form" id="tr-in" hidden novalidate>
+        <label for="tr-phone" data-i18n="tr.phone">מספר הטלפון שמסרתם לנו</label>
+        <input id="tr-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="050-1234567" aria-describedby="tr-note tr-err">
+        <button type="submit" class="btn primary" id="tr-send" data-i18n="tr.send">שלחו לי קוד</button>
+        <p class="tr-note" id="tr-note" data-i18n="tr.note">נשלח אליכם קוד חד־פעמי בהודעת SMS. מספר הטלפון נמסר ל-Google לצורך האימות ולמניעת שימוש לרעה.</p>
+      </form>
+      <form class="tr-form" id="tr-code" hidden novalidate>
+        <p class="tr-sent" id="tr-sent" role="status"></p>
+        <label for="tr-otp" data-i18n="tr.otp">הקוד שקיבלתם בהודעה</label>
+        <input id="tr-otp" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" pattern="[0-9]*" aria-describedby="tr-err">
+        <button type="submit" class="btn primary" id="tr-go" data-i18n="tr.go">כניסה</button>
+        <button type="button" class="btn ghost" id="tr-back" data-i18n="tr.back">מספר אחר</button>
+      </form>
+      <p class="tr-err" id="tr-err" role="alert" hidden></p>
+    </section>
+    <div id="tr-out" hidden>
+      <p class="tr-sheet tr-first tr-msg" id="tr-none" hidden data-i18n="tr.none">לא מצאנו הזמנה פעילה על המספר הזה. אם הזמנתם אצלנו, כתבו לנו ונבדוק.</p>
+      <div id="tr-list"></div>
+      <div class="tr-acts">
+        <a href="tel:+972543547192"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span data-i18n="tr.call">התקשרו אלינו</span></a>
+        <a class="wa" href="%(wa)s" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.400-4.200A8 8 0 1 1 8.300 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .800c-.800-.400-1.600-1.200-2-2l.800-1-1-2z"/></svg><span>WhatsApp</span></a>
+        <button type="button" id="tr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span data-i18n="tr.exit">יציאה</span></button>
+      </div>
+    </div>
+    <div id="tr-t" hidden>%(spans)s</div>
+  </div>
+</main>
+
+''' % dict(wa=WA, spans='''<span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span><span data-k="done" data-i18n="tr.done">הושלם</span><span data-k="cur" data-i18n="tr.cur">בתהליך</span><span data-k="wait" data-i18n="tr.wait">ממתין</span><span data-k="ord" data-i18n="tr.ord">הזמנה</span><span data-k="hello" data-i18n="tr.hello">שלום,</span><span data-k="prog" data-i18n="tr.prog">התקדמות</span><span data-k="delivered" data-i18n="tr.delivered">הפרויקט נמסר</span><span data-k="upd" data-i18n="tr.upd">עדכון מהחברה</span><span data-k="eta" data-i18n="tr.eta">צפי להתקנה (משוער, לא סופי)</span><span data-k="next" data-i18n="tr.next">הפעולה הבאה</span><span data-k="wr" data-i18n="tr.wr">תעודת אחריות</span><span data-k="wr.name" data-i18n="tr.wr.name">שם הלקוח</span><span data-k="wr.no" data-i18n="tr.wr.no">מספר הזמנה</span><span data-k="wr.addr" data-i18n="tr.wr.addr">כתובת</span><span data-k="wr.title" data-i18n="tr.wr.title">תיאור העבודה</span><span data-k="wr.given" data-i18n="tr.wr.given">תאריך המסירה</span><span data-k="wr.until" data-i18n="tr.wr.until">האחריות בתוקף עד</span><span data-k="wr.txt" data-i18n="tr.wr.txt">אלום אלבז מעניקה אחריות לשנה אחת מיום המסירה על העבודה שבוצעה בהזמנה זו.</span><span data-k="wr.print" data-i18n="tr.wr.print">הדפסה או שמירה כ-PDF</span><span data-k="e.phone" data-i18n="tr.e.phone">מספר הטלפון לא תקין. מקלידים מספר נייד ישראלי, למשל 050-1234567.</span><span data-k="e.send" data-i18n="tr.e.send">לא הצלחנו לשלוח קוד כרגע. נסו שוב בעוד כמה דקות, או כתבו לנו ב-WhatsApp.</span><span data-k="e.many" data-i18n="tr.e.many">נשלחו יותר מדי בקשות מהמכשיר הזה. נסו שוב מאוחר יותר.</span><span data-k="e.code" data-i18n="tr.e.code">הקוד לא נכון. בדקו את ההודעה ונסו שוב.</span><span data-k="e.exp" data-i18n="tr.e.exp">תוקף הקוד פג. בקשו קוד חדש.</span><span data-k="e.load" data-i18n="tr.e.load">לא הצלחנו לטעון את ההזמנה. בדקו את החיבור לאינטרנט ונסו שוב.</span><span data-k="sent" data-i18n="tr.sent">שלחנו קוד למספר</span><span data-k="pctnote" data-i18n="tr.pctnote">האחוז מראה כמה שלבים הושלמו, ואינו התחייבות לזמן שנותר.</span><span data-k="wait1" data-i18n="tr.wait1">שולח…</span><span data-k="wait2" data-i18n="tr.wait2">בודק…</span>''')
+# עמוד המעקב: הלקוח נכנס בקוד SMS (Firebase Auth) ורואה רק הזמנות שרשומות על המספר שלו. רק כאן מותרות פניות ל-Firebase ול-reCAPTCHA.
+# AE_EMU=1 מוסיף לעמוד הזה את כתובות האמולטור המקומי, לבדיקות בלבד. לא לפרסם קובץ שנוצר כך.
+EMU = os.environ.get("AE_EMU") == "1"
+FB_HOSTS = "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com" + (" http://127.0.0.1:9099 http://127.0.0.1:8085" if EMU else "")
+trackhead = HEAD.format(page="track.html", title="מעקב הזמנה | אלום אלבז", desc="מעקב אחרי שלבי ההזמנה שלכם באלום אלבז, מקליטת ההזמנה ועד המסירה.", tk=' data-title-key="tr.title"', vcss=ver("styles.css"), vboot=ver("boot.js"),
+                        csp_gc=" connect-src %s %s;" % (GCURL, FB_HOSTS) if GC else " connect-src %s;" % FB_HOSTS)
+trackhead = trackhead.replace("script-src 'self';", "script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;").replace('<meta name="referrer"', '<meta name="robots" content="noindex">\n<meta name="referrer"')
+trackpage = (trackhead + nav(False) + TRACKP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script type="module" src="track.js?v=%s"></script>\n<script src="site.js' % ver("track.js")))
+io.open(os.path.join(ROOT, "track.html"), "w", encoding="utf-8", newline="\n").write(trackpage)
+
 SITE = "https://alum-elbaz.co.il/"
 def lastmod(f): return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(ROOT, f))).isoformat()
 sm = "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

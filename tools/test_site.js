@@ -327,6 +327,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-screens-\d+$/.test(s.got[13]), s.got);
   check("מדידה: נשלחת רק לכתובת של GoatCounter, לא נספרת בסביבת הבדיקה, ושליחה לאתר אחר נחסמת", s.tag === 1 && /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count\?p=x&/.test(s.url) && /&e=true&/.test(s.url) && s.filt === "localhost" && s.blocked >= 1, s);
   await p.browserContext().close();
+  // ----- עמוד מעקב ההזמנה (הכניסה עצמה נבדקת מול אמולטור, בבדיקות הפרטיות) -----
+  for (const lang of ["he", "en", "fr"]) for (const [w, h] of [[320, 640], [390, 844], [900, 1000], [1440, 900]]) {
+    p = await open("track.html?lang=" + lang, w, h, { reduce: true });
+    await p.waitForFunction('!document.getElementById("tr-in").hidden', { timeout: 20000 }).catch(() => {});
+    s = await p.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll(".langs,script").forEach(e => e.remove());
+      const vis = id => document.getElementById(id).getClientRects().length > 0;
+      return { heb: document.documentElement.lang === "he" ? [] : (c.textContent.match(/[א-ת]{2,}/g) || []).slice(0, 5), form: vis("tr-in"), hid: ["tr-code", "tr-out", "tr-load", "tr-err"].filter(vis), bg: getComputedStyle(document.getElementById("tr-gate")).backgroundColor, title: document.title,
+        small: [...document.querySelectorAll(".trk button, .trk input, .trk a.btn")].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 44).length,
+        fabs: [...document.querySelectorAll(".fab.sh,.fab.ig")].filter(e => e.getClientRects().length).length }; });
+    const o = await overflow(p);
+    check("מעקב " + lang + " " + w + ": טופס הטלפון מוצג לבד, אין גלישה, אין שארית עברית, כפתורים בגודל מגע", s.form && !s.hid.length && s.bg === "rgb(255, 255, 255)" && o.over <= 1 && !o.cut.length && !s.heb.length && !s.small && !s.fabs && (lang === "he" ? /מעקב הזמנה/ : lang === "en" ? /Order tracking/ : /Suivi de commande/).test(s.title), { s, o });
+    if (w === 390 || w === 1440) await axe(p, "מעקב " + lang + " " + w);
+    if (lang === "fr" && w === 390) { await p.type("#tr-phone", "123"); await p.click("#tr-send"); await sleep(400);
+      s = await p.evaluate(() => ({ t: document.getElementById("tr-err").textContent, vis: document.getElementById("tr-err").getClientRects().length > 0 }));
+      check("מעקב: מספר לא תקין מציג שגיאה בשפת העמוד, בלי פנייה לרשת", s.vis && /pas valide/.test(s.t), s); }
+    await p.browserContext().close();
+  }
+  { const h = fs.readFileSync(path.join(__dirname, "..", "track.html"), "utf8"), csp = (/Content-Security-Policy" content="([^"]*)"/.exec(h) || [])[1] || "", idx = (/Content-Security-Policy" content="([^"]*)"/.exec(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")) || [])[1] || "";
+    check("מעקב: ה-CSP מתיר רק את Firebase ו-reCAPTCHA, בלי כתובות מקומיות, ושאר העמודים לא השתנו", /identitytoolkit\.googleapis\.com/.test(csp) && !/127\.0\.0\.1|localhost|unsafe/.test(csp) && /default-src 'none'/.test(csp) && /noindex/.test(h) && !/googleapis|recaptcha|frame-src/.test(idx), csp); }
   // ----- עמוד ההדמיה התלת-ממדית -----
   for (const lang of ["he", "en", "fr"]) for (const [w, h] of [[320, 640], [390, 844], [900, 1000], [1440, 900]]) {
     p = await open("sim.html?lang=" + lang, w, h, { reduce: true });
