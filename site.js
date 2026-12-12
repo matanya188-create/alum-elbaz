@@ -55,7 +55,7 @@
       "st.pd": "Ilan Elbaz<br>Phone: <a href=\"tel:+972543547192\">054-354-7192</a><br>Email: <a href=\"mailto:alumelbaz@gmail.com\">alumelbaz@gmail.com</a>",
       "st.updated": "This statement was last updated on November 12, 2026.",
       "nav.sim": "3D designer",
-      "foot.track": "Order tracking", "tr.title": "Order tracking | Alum Elbaz", "tr.h1": "Order tracking", "tr.lead": "See which stage your order is at, from intake to handover.", "tr.load": "Loading…",
+      "nav.me": "My account", "nav.hi": "Hello,", "tr.wr.sub": "One-year warranty", "foot.track": "Order tracking", "tr.title": "Order tracking | Alum Elbaz", "tr.h1": "Order tracking", "tr.lead": "See which stage your order is at, from intake to handover.", "tr.load": "Loading…",
       "tr.phone": "The phone number you gave us", "tr.send": "Send me a code", "tr.note": "We will text you a one-time code. Your phone number is shared with Google for verification and abuse prevention.",
       "tr.otp": "The code from the text message", "tr.go": "Sign in", "tr.back": "Different number", "tr.none": "We found no active order under this number. If you ordered from us, message us and we will check.",
       "tr.call": "Call us", "tr.exit": "Sign out",
@@ -66,7 +66,7 @@
       "tr.wr.txt": "Alum Elbaz provides a one-year warranty from the handover date on the work carried out under this order.", "tr.wr.print": "Print or save as PDF",
       "tr.e.phone": "That phone number is not valid. Enter an Israeli mobile number, for example 050-1234567.", "tr.e.send": "We could not send a code right now. Try again in a few minutes, or message us on WhatsApp.",
       "tr.e.many": "Too many requests were sent from this device. Try again later.", "tr.e.code": "That code is not correct. Check the message and try again.", "tr.e.exp": "The code has expired. Request a new one.",
-      "tr.e.load": "We could not load the order. Check your internet connection and try again.", "tr.sent": "We sent a code to", "tr.pctnote": "The percentage shows how many stages are complete. It is not a commitment about the time remaining.", "tr.wait1": "Sending…", "tr.wait2": "Checking…",
+      "tr.e.load": "We could not load the order. Check your internet connection and try again.", "tr.sent": "We sent a code to", "tr.pctnote": "The percentage shows how many stages are complete. It is not a commitment about the time remaining.", "tr.e.none": "We found no order under this number, so no code was sent. Check that it is the number you gave us, or message us on WhatsApp.", "tr.wait1": "Sending…", "tr.wait2": "Checking…",
       "sim.title": "3D designer | Alum Elbaz",
       "sim.teaser": "Want to see how it will look in your home?",
       "sim.cta": "Build it in 3D",
@@ -175,7 +175,7 @@
       "st.pd": "Ilan Elbaz<br>Téléphone : <a href=\"tel:+972543547192\">054-354-7192</a><br>E-mail : <a href=\"mailto:alumelbaz@gmail.com\">alumelbaz@gmail.com</a>",
       "st.updated": "Cette déclaration a été mise à jour le 12 novembre 2026.",
       "nav.sim": "Simulateur 3D",
-      "foot.track": "Suivi de commande", "tr.title": "Suivi de commande | Alum Elbaz", "tr.h1": "Suivi de commande", "tr.lead": "Voyez à quelle étape se trouve votre commande, de la prise en charge à la remise.", "tr.load": "Chargement…",
+      "nav.me": "Espace client", "nav.hi": "Bonjour,", "tr.wr.sub": "Garantie d'un an", "foot.track": "Suivi de commande", "tr.title": "Suivi de commande | Alum Elbaz", "tr.h1": "Suivi de commande", "tr.lead": "Voyez à quelle étape se trouve votre commande, de la prise en charge à la remise.", "tr.load": "Chargement…",
       "tr.phone": "Le numéro de téléphone que vous nous avez donné", "tr.send": "Envoyez-moi un code", "tr.note": "Nous vous envoyons un code à usage unique par SMS. Votre numéro est transmis à Google pour la vérification et la prévention des abus.",
       "tr.otp": "Le code reçu par SMS", "tr.go": "Entrer", "tr.back": "Autre numéro", "tr.none": "Aucune commande active n'a été trouvée pour ce numéro. Si vous avez commandé chez nous, écrivez-nous et nous vérifierons.",
       "tr.call": "Appelez-nous", "tr.exit": "Se déconnecter",
@@ -186,7 +186,7 @@
       "tr.wr.txt": "Alum Elbaz accorde une garantie d'un an à compter de la date de remise sur les travaux réalisés dans le cadre de cette commande.", "tr.wr.print": "Imprimer ou enregistrer en PDF",
       "tr.e.phone": "Ce numéro n'est pas valide. Saisissez un numéro de mobile israélien, par exemple 050-1234567.", "tr.e.send": "Impossible d'envoyer un code pour le moment. Réessayez dans quelques minutes, ou écrivez-nous sur WhatsApp.",
       "tr.e.many": "Trop de demandes ont été envoyées depuis cet appareil. Réessayez plus tard.", "tr.e.code": "Ce code est incorrect. Vérifiez le message et réessayez.", "tr.e.exp": "Le code a expiré. Demandez-en un nouveau.",
-      "tr.e.load": "Impossible de charger la commande. Vérifiez votre connexion et réessayez.", "tr.sent": "Nous avons envoyé un code au", "tr.pctnote": "Le pourcentage indique combien d'étapes sont terminées. Ce n'est pas un engagement sur le délai restant.", "tr.wait1": "Envoi…", "tr.wait2": "Vérification…",
+      "tr.e.load": "Impossible de charger la commande. Vérifiez votre connexion et réessayez.", "tr.sent": "Nous avons envoyé un code au", "tr.pctnote": "Le pourcentage indique combien d'étapes sont terminées. Ce n'est pas un engagement sur le délai restant.", "tr.e.none": "Aucune commande n'a été trouvée pour ce numéro ; aucun code n'a donc été envoyé. Vérifiez qu'il s'agit du numéro que vous nous avez donné, ou écrivez-nous sur WhatsApp.", "tr.wait1": "Envoi…", "tr.wait2": "Vérification…",
       "sim.title": "Simulateur 3D | Alum Elbaz",
       "sim.teaser": "Envie de voir le résultat chez vous ?",
       "sim.cta": "Créez-le en 3D",
@@ -292,6 +292,12 @@
     langT = setTimeout(function () { setLang(l, true); d.classList.remove("lg"); }, 130);
   }); });
   setLang(AE.lang, false);
+  /* אזור אישי: אחרי כניסה בעמוד המעקב נשמר במכשיר שם הלקוח, והכפתור בתפריט מציג "שלום, <שם>". השם נכתב כטקסט בלבד. */
+  function me() {
+    var n = ""; try { n = String(localStorage.getItem("ae_me") || "").slice(0, 60); } catch (e) {}
+    each(".me", function (a) { var A = a.querySelector(".me-a"), B = a.querySelector(".me-b"), N = a.querySelector(".me-n"); if (!A || !B || !N) return; N.textContent = n; A.hidden = !!n; B.hidden = !n; });
+  }
+  me(); window.__aeMe = me;
 
   /* ---- קישורים פנימיים: גוללים לסעיף בלי להשאיר #סעיף בכתובת (אחרת כניסה חוזרת קופצת לשם) ---- */
   each('a[href^="#"]', function (a) {

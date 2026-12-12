@@ -40,7 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await axe(p, "עמוד הבית " + lang);
     }
     if (w === 1440) {
-      const hh = await p.evaluate(() => ({ lines: Math.round(document.querySelector("h1").getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight)), nav: document.querySelector(".nav .wrap").getBoundingClientRect().height, navLines: new Set([...document.querySelectorAll(".nav .links a")].map(a => Math.round(a.getBoundingClientRect().top))).size }));
+      const hh = await p.evaluate(() => ({ lines: Math.round(document.querySelector("h1").getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight)), nav: document.querySelector(".nav .wrap").getBoundingClientRect().height, navLines: new Set([...document.querySelectorAll(".nav .links a")].map(a => { const r = a.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2 / 4); })).size }));   /* לפי מרכז הקישור: כפתור "אזור אישי" גבוה יותר משאר הקישורים */
       check("מחשב " + lang + ": כותרת עד 3 שורות, ניווט בשורה אחת", hh.lines <= 3 && hh.navLines === 1 && hh.nav <= 80, hh);
       await p.screenshot({ path: path.join(SHOTS, "site_desk_" + lang + ".png") });
       if (lang === "he") await p.screenshot({ path: path.join(SHOTS, "site_full_he.png"), fullPage: true });

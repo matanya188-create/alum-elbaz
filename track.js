@@ -12,7 +12,10 @@ const CFG = EMU ? { apiKey: "demo-key", authDomain: "localhost", projectId: "dem
 const TEAM = "albaz", STAGES = 7;
 /* אתר הבדיקה בלבד: קובץ track-demo.js (שלא קיים באתר האמיתי) מגדיר נתוני דוגמה, ואז העמוד לא פונה לשרת בכלל. */
 const DEMO = typeof window.AE_TRACK_DEMO === "function" ? window.AE_TRACK_DEMO : null;
-const REST = (EMU ? "http://127.0.0.1:8085" : "https://firestore.googleapis.com") + "/v1/projects/" + CFG.projectId + "/databases/(default)/documents/teams/" + TEAM + ":runQuery";
+const DOCS = (EMU ? "http://127.0.0.1:8085" : "https://firestore.googleapis.com") + "/v1/projects/" + CFG.projectId + "/databases/(default)/documents/teams/" + TEAM;
+const REST = DOCS + ":runQuery";
+/* לפני שליחת קוד: בודקים שיש הזמנה על המספר, כדי לא לשלוח SMS למי שאין לו הזמנה. true = יש, false = אין, null = לא הצלחנו לבדוק. */
+async function hasOrder(p) { try { const r = await fetch(DOCS + "/trackidx/" + p.replace(/\D/g, "") + (EMU ? "" : "?key=" + CFG.apiKey)); return r.status === 200 ? true : r.status === 404 ? false : null; } catch (e) { return null; } }
 
 const tx = k => { const e = d.querySelector('#tr-t [data-k="' + k + '"]'); return e ? e.textContent : ""; };
 const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -34,6 +37,8 @@ function busy(btn, on, key) { btn.disabled = on; if (on) { btn.dataset.t = btn.t
 const app = initializeApp(CFG), auth = getAuth(app);
 if (EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); auth.settings.appVerificationDisabledForTesting = true; }
 let verifier = null, pending = null, orders = [], phone = "";
+/* שם הלקוח נשמר במכשיר שלו בלבד, כדי שכפתור "אזור אישי" בתפריט יציג "שלום, <שם>" בכל עמודי האתר. נמחק ביציאה. */
+function setMe(name) { try { if (name) localStorage.setItem("ae_me", String(name).slice(0, 60)); else localStorage.removeItem("ae_me"); } catch (e) {} if (window.__aeMe) window.__aeMe(); }
 
 function authErr(e) {
   const c = (e && e.code) || "";
@@ -50,6 +55,8 @@ box.fin.addEventListener("submit", async ev => {
   if (!p) { fail("e.phone"); $("tr-phone").focus(); return; }
   if (DEMO) { phone = p; $("tr-sent").textContent = tx("sent") + " " + showPhone(p) + "."; $("tr-otp").value = ""; show("fcode"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait1");
+  const has = await hasOrder(p);
+  if (has !== true) { busy(btn, false); fail(has === false ? "e.none" : "e.send"); return; }
   try {
     auth.languageCode = ["he", "en", "fr"].indexOf(d.documentElement.lang) >= 0 ? d.documentElement.lang : "he";
     if (!verifier) verifier = new RecaptchaVerifier(auth, "tr-send", { size: "invisible" });
@@ -62,14 +69,14 @@ box.fin.addEventListener("submit", async ev => {
 box.fcode.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const code = $("tr-otp").value.replace(/\D/g, ""), btn = $("tr-go");
-  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); return; }
+  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); return; }
   if (code.length !== 6 || !pending) { fail("e.code"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait2");
   try { await pending.confirm(code); pending = null; } catch (e) { const k = authErr(e); fail(k === "e.send" ? "e.code" : k); $("tr-otp").focus(); }
   busy(btn, false);
 });
 $("tr-back").addEventListener("click", () => { pending = null; fail(""); show("fin"); $("tr-phone").focus(); });
-$("tr-exit").addEventListener("click", () => { if (DEMO) { orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; show("fin"); return; } signOut(auth); });
+$("tr-exit").addEventListener("click", () => { if (DEMO) { orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe(""); show("fin"); return; } signOut(auth); });
 
 /* קריאה אחת מהשרת: רק מסמכים שהמספר שלהם הוא המספר שאומת. השרת דוחה כל שאילתה אחרת. */
 async function load(user) {
@@ -92,7 +99,7 @@ async function load(user) {
 }
 
 /* אייקונים קבועים (לא נתונים מהשרת) */
-const IC = { upd: "M4 5h16v11H9l-5 4z", eta: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4", next: "M19 12H5M11 6l-6 6 6 6", cube: "M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9" };
+const IC = { upd: "M4 5h16v11H9l-5 4z", eta: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4", next: "M19 12H5M11 6l-6 6 6 6", cube: "M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", shield: "M12 3l7 3v5.5c0 4.300-2.900 7.700-7 9.500-4.100-1.800-7-5.200-7-9.500V6zM8.800 12l2.300 2.300 4.300-4.600" };
 function icon(k) { const NS = "http://www.w3.org/2000/svg", v = d.createElementNS(NS, "svg"), p = d.createElementNS(NS, "path");
   v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("fill", "none"); v.setAttribute("stroke", "currentColor"); v.setAttribute("stroke-width", "1.6"); v.setAttribute("stroke-linecap", "round"); v.setAttribute("stroke-linejoin", "round"); v.setAttribute("aria-hidden", "true");
   p.setAttribute("d", IC[k]); v.appendChild(p); return v; }
@@ -133,14 +140,17 @@ function render() {
       sec.appendChild(info);
     }
     if (given) {
-      const wr = el("div", "tr-sheet tr-wr"); wr.appendChild(el("h3", "", tx("wr")));
+      const wr = el("div", "tr-sheet tr-wr"), wh = el("div", "tr-wrhead"), wt = el("div", ""), body = el("div", "tr-wrbody");
+      const lg = d.createElement("img"); lg.src = "assets/logo-mark.png"; lg.alt = ""; lg.width = 56; lg.height = 48; wh.appendChild(lg);
+      wt.appendChild(el("h3", "", tx("wr"))); wt.appendChild(el("p", "", "Alum Elbaz Ltd. · " + tx("wr.sub"))); wh.appendChild(wt); wh.appendChild(icon("shield")); wr.appendChild(wh);
+      const until = el("div", "tr-until"); until.appendChild(el("span", "", tx("wr.until"))); until.appendChild(el("b", "", day(yearAfter(given)))); body.appendChild(until);
       const dl = el("dl", "");
-      [["wr.name", o.name], ["wr.no", o.no], ["wr.addr", o.addr], ["wr.title", o.title], ["wr.given", day(given)], ["wr.until", day(yearAfter(given))]].forEach(r => { if (!r[1]) return; const row = el("div", ""); row.appendChild(el("dt", "", tx(r[0]))); row.appendChild(el("dd", "", r[1])); dl.appendChild(row); });
-      wr.appendChild(dl); wr.appendChild(el("p", "tr-wrtxt", tx("wr.txt")));
-      wr.appendChild(el("p", "tr-sign", "Alum Elbaz Ltd."));
+      [["wr.name", o.name], ["wr.no", o.no], ["wr.addr", o.addr], ["wr.title", o.title], ["wr.given", day(given)]].forEach(r => { if (!r[1]) return; const row = el("div", ""); row.appendChild(el("dt", "", tx(r[0]))); row.appendChild(el("dd", "", r[1])); dl.appendChild(row); });
+      body.appendChild(dl); body.appendChild(el("p", "tr-wrtxt", tx("wr.txt")));
+      body.appendChild(el("p", "tr-sign", "Alum Elbaz Ltd."));
       const b = el("button", "btn ghost tr-print", tx("wr.print")); b.type = "button";
       b.addEventListener("click", () => { d.querySelectorAll(".tr-ord.prt").forEach(x => x.classList.remove("prt")); sec.classList.add("prt"); d.documentElement.classList.add("trprt"); window.print(); });
-      wr.appendChild(b); sec.appendChild(wr);
+      body.appendChild(b); wr.appendChild(body); sec.appendChild(wr);
     }
     list.appendChild(sec);
   });
@@ -151,9 +161,9 @@ if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) r
 if (DEMO) show("fin");
 else onAuthStateChanged(auth, async user => {
   fail("");
-  if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; show("fin"); return; }
+  if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; setMe(""); show("fin"); return; }
   show("load");
-  try { orders = await load(user); render(); show("out"); }
+  try { orders = await load(user); render(); show("out"); setMe(orders.length ? orders[0].name : ""); }
   catch (e) { show("out"); orders = []; render(); $("tr-none").hidden = true; fail("e.load"); }
   if (EMU) window.__track = { n: orders.length, token: await user.getIdToken() };   /* לבדיקות המקומיות בלבד */
 });
