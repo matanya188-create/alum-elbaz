@@ -10,6 +10,8 @@ const EMU = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]emu=1(&
 const CFG = EMU ? { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-alum", appId: "demo" }
   : { apiKey: "AIzaSyDX19_rWMZ-BDyO0DjvsGViJR75xE1nKMY", authDomain: "alum-elbaz.firebaseapp.com", projectId: "alum-elbaz", appId: "1:631687751074:web:e8bf773dbfdb62200dfefb" };
 const TEAM = "albaz", STAGES = 7;
+/* אתר הבדיקה בלבד: קובץ track-demo.js (שלא קיים באתר האמיתי) מגדיר נתוני דוגמה, ואז העמוד לא פונה לשרת בכלל. */
+const DEMO = typeof window.AE_TRACK_DEMO === "function" ? window.AE_TRACK_DEMO : null;
 const REST = (EMU ? "http://127.0.0.1:8085" : "https://firestore.googleapis.com") + "/v1/projects/" + CFG.projectId + "/databases/(default)/documents/teams/" + TEAM + ":runQuery";
 
 const tx = k => { const e = d.querySelector('#tr-t [data-k="' + k + '"]'); return e ? e.textContent : ""; };
@@ -46,6 +48,7 @@ box.fin.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const p = normPhone($("tr-phone").value), btn = $("tr-send");
   if (!p) { fail("e.phone"); $("tr-phone").focus(); return; }
+  if (DEMO) { phone = p; $("tr-sent").textContent = tx("sent") + " " + showPhone(p) + "."; $("tr-otp").value = ""; show("fcode"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait1");
   try {
     auth.languageCode = ["he", "en", "fr"].indexOf(d.documentElement.lang) >= 0 ? d.documentElement.lang : "he";
@@ -59,13 +62,14 @@ box.fin.addEventListener("submit", async ev => {
 box.fcode.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const code = $("tr-otp").value.replace(/\D/g, ""), btn = $("tr-go");
+  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); return; }
   if (code.length !== 6 || !pending) { fail("e.code"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait2");
   try { await pending.confirm(code); pending = null; } catch (e) { const k = authErr(e); fail(k === "e.send" ? "e.code" : k); $("tr-otp").focus(); }
   busy(btn, false);
 });
 $("tr-back").addEventListener("click", () => { pending = null; fail(""); show("fin"); $("tr-phone").focus(); });
-$("tr-exit").addEventListener("click", () => { signOut(auth); });
+$("tr-exit").addEventListener("click", () => { if (DEMO) { orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; show("fin"); return; } signOut(auth); });
 
 /* קריאה אחת מהשרת: רק מסמכים שהמספר שלהם הוא המספר שאומת. השרת דוחה כל שאילתה אחרת. */
 async function load(user) {
@@ -144,7 +148,8 @@ function render() {
 window.addEventListener("afterprint", () => { d.documentElement.classList.remove("trprt"); });
 if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) render(); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-onAuthStateChanged(auth, async user => {
+if (DEMO) show("fin");
+else onAuthStateChanged(auth, async user => {
   fail("");
   if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; show("fin"); return; }
   show("load");

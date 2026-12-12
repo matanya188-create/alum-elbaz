@@ -5,7 +5,7 @@ import io, os, json, hashlib, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WA = "https://wa.me/972543547192"
 # מדידת שימוש אנונימית (GoatCounter, בלי עוגיות). GC = שם החשבון; ריק = בלי מדידה. gc.js הוא עותק של https://gc.zgo.at/count.js
-GC = "alumelbaz"
+GC = "" if os.environ.get("AE_DEMO") == "1" else "alumelbaz"   # AE_DEMO=1: עותק לאתר הבדיקה, בלי מדידה (ראו tools/build_test.py)
 GCURL = "https://%s.goatcounter.com/count" % GC if GC else ""
 
 HEAD = '''<!DOCTYPE html>
