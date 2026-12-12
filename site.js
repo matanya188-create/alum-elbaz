@@ -40,7 +40,7 @@
       "end.call": "Call us. We'd be happy to help :)", "end.mail": "Email", "end.igk": "Instagram", "end.easy": "Business page and reviews", "end.qr": "Scan the code with your phone to open our Instagram",
       "foot.co": "Alum Elbaz Ltd.", "foot.a11y": "Accessibility statement",
       "lb.label": "Image viewer", "lb.close": "Close", "lb.prev": "Previous image", "lb.next": "Next image", "lb.open": "Enlarge image", "lb.ask": "Interested? Send us this photo", "lb.msg": "Hi, I saw this project on your website and I'm interested in something similar:", "lb.pic": "photo",
-      "fs.on": "Full screen", "fs.off": "Exit full screen", "wa.label": "Message us on WhatsApp", "sh.label": "Share this site", "sh.copied": "Link copied. Paste it anywhere to share.", "sh.text": "Alum Elbaz: premium aluminum windows, doors and glass walls", "ig.label": "Our Instagram page", "acc.open": "Accessibility menu",
+      "hv.pause": "Pause the video", "hv.play": "Play the video", "fs.on": "Full screen", "fs.off": "Exit full screen", "wa.label": "Message us on WhatsApp", "sh.label": "Share this site", "sh.copied": "Link copied. Paste it anywhere to share.", "sh.text": "Alum Elbaz: premium aluminum windows, doors and glass walls", "ig.label": "Our Instagram page", "acc.open": "Accessibility menu",
       "acc.title": "Accessibility", "acc.fs": "Larger text", "acc.hc": "High contrast", "acc.ul": "Highlight links", "acc.nomo": "Stop animations", "acc.reset": "Reset", "acc.close": "Close",
       "st.title": "Accessibility statement | Alum Elbaz",
       "st.h1": "Accessibility statement",
@@ -147,7 +147,7 @@
       "end.call": "Appelez-nous, nous serons ravis de vous aider :)", "end.mail": "E-mail", "end.igk": "Instagram", "end.easy": "Fiche de l'entreprise et avis", "end.qr": "Scannez le code avec votre téléphone pour ouvrir notre Instagram",
       "foot.co": "Alum Elbaz Ltd.", "foot.a11y": "Déclaration d'accessibilité",
       "lb.label": "Visionneuse d'images", "lb.close": "Fermer", "lb.prev": "Image précédente", "lb.next": "Image suivante", "lb.open": "Agrandir l'image", "lb.ask": "Intéressé(e) ? Envoyez-nous cette photo", "lb.msg": "Bonjour, j'ai vu cette réalisation sur votre site et j'aimerais un projet similaire :", "lb.pic": "photo",
-      "fs.on": "Plein écran", "fs.off": "Quitter le plein écran", "wa.label": "Écrivez-nous sur WhatsApp", "sh.label": "Partager le site", "sh.copied": "Lien copié. Collez-le pour le partager.", "sh.text": "Alum Elbaz : fenêtres, portes et baies vitrées en aluminium haut de gamme", "ig.label": "Notre page Instagram", "acc.open": "Menu d'accessibilité",
+      "hv.pause": "Mettre la vidéo en pause", "hv.play": "Lire la vidéo", "fs.on": "Plein écran", "fs.off": "Quitter le plein écran", "wa.label": "Écrivez-nous sur WhatsApp", "sh.label": "Partager le site", "sh.copied": "Lien copié. Collez-le pour le partager.", "sh.text": "Alum Elbaz : fenêtres, portes et baies vitrées en aluminium haut de gamme", "ig.label": "Notre page Instagram", "acc.open": "Menu d'accessibilité",
       "acc.title": "Accessibilité", "acc.fs": "Texte plus grand", "acc.hc": "Contraste élevé", "acc.ul": "Souligner les liens", "acc.nomo": "Arrêter les animations", "acc.reset": "Réinitialiser", "acc.close": "Fermer",
       "st.title": "Déclaration d'accessibilité | Alum Elbaz",
       "st.h1": "Déclaration d'accessibilité",
@@ -526,7 +526,32 @@
     else if (t.id === "fsb") hit("fullscreen");
     else if (h.charAt(0) === "#" && h.length > 1) hit("nav-" + h.slice(1));
   }, true);
-  each("video", function (v) { v.addEventListener("play", function () {
+  /* ---- סרטון הפתיח: מתנגן מעל תמונת הפתיח, בלי קול ובלולאה. נטען רק כשמותר תנועה, ונעצר כשיוצא מהמסך ---- */
+  (function () {
+    var v = document.getElementById("herofilm"), b = document.getElementById("herobtn");
+    if (!v || !b || !v.canPlayType || !v.canPlayType("video/mp4")) return;
+    var conn = navigator.connection, userStop = false, seen = true;
+    function lbl() {
+      var p = v.paused, dict = T[AE.lang], k = p ? "hv.play" : "hv.pause";
+      b.setAttribute("aria-pressed", String(p));
+      b.setAttribute("aria-label", dict && dict[k] ? dict[k] : (p ? "הפעלת הסרטון" : "עצירת הסרטון"));
+    }
+    function play() {
+      if (!v.getAttribute("src")) v.src = v.getAttribute(window.matchMedia && matchMedia("(max-width:859px)").matches ? "data-m" : "data-d");
+      var r = v.play(); if (r && r.catch) r.catch(function () {});
+    }
+    v.addEventListener("playing", function () { v.classList.add("on"); });
+    v.addEventListener("play", lbl); v.addEventListener("pause", lbl);
+    b.hidden = false; lbl();
+    b.addEventListener("click", function () { if (v.paused) { userStop = false; play(); } else { userStop = true; v.pause(); } hit(v.paused ? "herofilm-pause" : "herofilm-play"); });
+    if (!calm() && !(conn && conn.saveData)) play(); else userStop = true;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      seen = es[0].isIntersecting;
+      if (!seen) v.pause(); else if (!userStop && !calm()) play();
+    }, { threshold: 0.05 }).observe(v);
+    if ("MutationObserver" in window) new MutationObserver(function () { if (calm() && !v.paused) { userStop = true; v.pause(); } lbl(); }).observe(d, { attributes: true, attributeFilter: ["lang", "class"] });
+  })();
+  each("video:not(#herofilm)", function (v) { v.addEventListener("play", function () {
     var m = /([a-z]+)-v0*(\d+)\.webp$/.exec(v.getAttribute("poster") || ""); hit(m ? "video-" + m[1] + "-" + m[2] : "video");
   }); });
 })();

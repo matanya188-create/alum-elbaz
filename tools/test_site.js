@@ -16,9 +16,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: opts && opts.reduce ? "reduce" : "no-preference" }]); // לא תלוי בהגדרת התנועה של המחשב שמריץ את הבדיקות
     p.on("pageerror", e => errors.push("pageerror " + e.message));
     p.on("console", m => { if (m.type() === "error") errors.push("console " + m.text()); });
-    p.on("requestfailed", r => errors.push("reqfail " + r.url()));
+    p.on("requestfailed", r => { const f = r.failure(); if (/hero-film/.test(r.url()) && f && f.errorText === "net::ERR_ABORTED") return; /* הזרמת סרטון הפתיח נקטעת כשהעמוד נסגר */ errors.push("reqfail " + r.url()); });
     p.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
-    await p.goto(BASE + url, { waitUntil: "networkidle0" }); await sleep(1600); return p;
+    await p.goto(BASE + url, { waitUntil: "networkidle2" }); await sleep(1600); return p;
   }
   const scrollAll = async p => { await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo({ top: y, behavior: "instant" }); await new Promise(r => setTimeout(r, 120)); } scrollTo({ top: document.body.scrollHeight, behavior: "instant" }); await new Promise(r => setTimeout(r, 300)); scrollTo({ top: 0, behavior: "instant" }); }); await sleep(1300); };
   const overflow = p => p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll("a,button,h1,h2,h3,p,li")].filter(e => { if (e.closest("[hidden]")) return false; const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1); }).map(e => e.tagName + ":" + e.textContent.trim().slice(0, 20)).slice(0, 4) }));
@@ -53,16 +53,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.click('.langs [data-lang="fr"]'); await sleep(200);
   let s = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, btn: document.querySelector(".hero .btn.primary").textContent, pressed: document.querySelector('.langs [data-lang="fr"]').getAttribute("aria-pressed"), acc: document.querySelector("footer a").getAttribute("href") }));
   check("לחיצה על FR: הדף עובר לצרפתית, והקישור להצהרה שומר את השפה", s.lang === "fr" && s.dir === "ltr" && s.btn === "Demander un devis" && s.pressed === "true" && s.acc === "accessibility.html?lang=fr", s);
-  await p.reload({ waitUntil: "networkidle0" });
+  await p.reload({ waitUntil: "networkidle2" });
   check("אחרי רענון השפה נשמרת", (await p.evaluate(() => document.documentElement.lang)) === "fr");
   await p.click('.langs [data-lang="he"]'); await sleep(200);
   check("חזרה לעברית מחזירה את הטקסט המקורי", (await p.evaluate(() => document.querySelector("h1").innerHTML)) === "אלומיניום <em>ברמת גימור</em> של בית יוקרה.");
   // ?lang עם ערך זר
-  await p.goto(BASE + "index.html?lang=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E", { waitUntil: "networkidle0" });
+  await p.goto(BASE + "index.html?lang=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E", { waitUntil: "networkidle2" });
   check("ערך זר ב-?lang: נשאר עברית, שום דבר לא נכנס לדף", (await p.evaluate(() => document.documentElement.lang === "he" && !document.querySelector("img[src='x']"))));
 
   // ----- תפריט טלפון -----
-  await p.goto(BASE + "index.html?lang=he", { waitUntil: "networkidle0" });
+  await p.goto(BASE + "index.html?lang=he", { waitUntil: "networkidle2" });
   await p.click(".menu-btn"); await sleep(150);
   s = await p.evaluate(() => ({ open: getComputedStyle(document.getElementById("mnav")).display !== "none", exp: document.querySelector(".menu-btn").getAttribute("aria-expanded") }));
   check("תפריט בטלפון נפתח ומדווח aria-expanded", s.open && s.exp === "true", s);
@@ -81,7 +81,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let o = await overflow(p); check("טקסט מוגדל 125% בטלפון: בלי גלישה", o.over <= 0 && o.cut.length === 0, o);
   await axe(p, "במצב ניגודיות גבוהה + טקסט מוגדל");
   await p.screenshot({ path: path.join(SHOTS, "site_a11y_panel.png") });
-  await p.reload({ waitUntil: "networkidle0" });
+  await p.reload({ waitUntil: "networkidle2" });
   check("העדפות הנגישות נשמרות אחרי רענון", await p.evaluate(() => /hc/.test(document.documentElement.className) && /fs2/.test(document.documentElement.className)));
   await p.click(".fab.acc"); await p.keyboard.press("Escape"); await sleep(100);
   check("Escape סוגר את התפריט ומחזיר מיקוד לכפתור", await p.evaluate(() => document.getElementById("acc-panel").hidden && document.activeElement.classList.contains("acc")));
@@ -103,6 +103,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   p = await open("index.html", 1440, 900, { reduce: true });
   s = await p.evaluate(() => ({ hid: [...document.querySelectorAll(".rv")].filter(e => getComputedStyle(e).opacity !== "1").length, anim: getComputedStyle(document.querySelector(".hero .ph img")).animationName }));
   check("הפחתת תנועה במכשיר: אין אנימציה, הכול גלוי מיד", s.hid === 0 && s.anim === "none", s);
+  s = await p.evaluate(() => { const v = document.getElementById("herofilm"), b = document.getElementById("herobtn"); return { src: v.getAttribute("src"), paused: v.paused, btn: !b.hidden, lab: b.getAttribute("aria-label") }; });
+  check("הפחתת תנועה: סרטון הפתיח לא נטען ולא מתנגן, והכפתור מציע להפעיל", s.src === null && s.paused && s.btn && s.lab === "הפעלת הסרטון", s);
+  await p.browserContext().close();
+  // ----- סרטון הפתיח -----
+  p = await open("index.html", 1440, 900); await sleep(2500);
+  s = await p.evaluate(() => { const v = document.getElementById("herofilm"), b = document.getElementById("herobtn"); return { src: v.getAttribute("src"), paused: v.paused, t: v.currentTime, on: v.classList.contains("on"), muted: v.muted, loop: v.loop, lab: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed") }; });
+  check("סרטון הפתיח: מתנגן לבד במחשב, בלי קול ובלולאה", s.src === "assets/hero-film.mp4" && !s.paused && s.t > 0.5 && s.on && s.muted && s.loop && s.lab === "עצירת הסרטון" && s.pressed === "false", s);
+  await p.click("#herobtn"); await sleep(300);
+  s = await p.evaluate(() => { const v = document.getElementById("herofilm"), b = document.getElementById("herobtn"); return { paused: v.paused, lab: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed") }; });
+  check("סרטון הפתיח: כפתור העצירה עוצר ומחליף תווית", s.paused && s.lab === "הפעלת הסרטון" && s.pressed === "true", s);
+  await p.click("#herobtn"); await sleep(400); await p.evaluate(() => document.getElementById("contact").scrollIntoView({ behavior: "instant" })); await sleep(700);
+  s = await p.evaluate(() => document.getElementById("herofilm").paused);
+  check("סרטון הפתיח: נעצר כשיוצא מהמסך", s === true, s);
+  await p.browserContext().close();
+  p = await open("index.html?lang=en", 390, 844); await sleep(2000);
+  s = await p.evaluate(() => { const v = document.getElementById("herofilm"), b = document.getElementById("herobtn"), r = b.getBoundingClientRect(); return { src: v.getAttribute("src"), paused: v.paused, lab: b.getAttribute("aria-label"), w: r.width, h: r.height, inView: r.left >= 0 && r.right <= innerWidth }; });
+  check("סרטון הפתיח בטלפון: קובץ קל, תווית באנגלית, כפתור בגודל מגע", s.src === "assets/hero-film-m.mp4" && !s.paused && s.lab === "Pause the video" && s.w >= 44 && s.h >= 44 && s.inView, s);
   await p.browserContext().close();
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(async () => { const img = document.querySelector(".hero .ph img"); const a = getComputedStyle(img).transform; scrollTo(0, 500); await new Promise(r => setTimeout(r, 400)); return { name: getComputedStyle(img).animationName, a, b: getComputedStyle(img).transform }; });
@@ -134,13 +151,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.click(".hero .btn.ghost"); await sleep(1500);
   s = await p.evaluate(() => ({ top: Math.round(document.getElementById("projects").getBoundingClientRect().top), hash: location.hash }));
   check("לחיצה על 'לפרויקטים שלנו': גולל לעבודות, בלי להשאיר # בכתובת", Math.abs(s.top) < 90 && s.hash === "", s);
-  await p.reload({ waitUntil: "networkidle0" }); await sleep(1200);
+  await p.reload({ waitUntil: "networkidle2" }); await sleep(1200);
   check("רענון באמצע הדף: נפתח שוב מלמעלה", (await p.evaluate(() => Math.round(scrollY))) === 0);
   await p.browserContext().close();
   // גלילה שלא באה מהגולש מיד אחרי הטעינה (כמו בדפדפן הפנימי של WhatsApp) מוחזרת למעלה
   { const ctx = await browser.createBrowserContext(); const q = await ctx.newPage(); await q.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await q.evaluateOnNewDocument(() => { const jump = () => { const el = document.getElementById("projects"); if (el) el.scrollIntoView(); }; document.addEventListener("DOMContentLoaded", () => { jump(); setTimeout(jump, 300); setTimeout(jump, 800); }); });
-    await q.goto(BASE + "index.html", { waitUntil: "networkidle0" }); await sleep(1900);
+    await q.goto(BASE + "index.html", { waitUntil: "networkidle2" }); await sleep(1900);
     const y = await q.evaluate(() => Math.round(scrollY));
     check("קפיצה אוטומטית לעבודות מיד אחרי הטעינה: הדף חוזר לראש", y === 0, y);
     await q.touchscreen.tap(200, 400); await q.evaluate(() => scrollTo({ top: 1500, behavior: "instant" })); await sleep(400);
@@ -151,7 +168,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await c2.close();
     await ctx.close(); }
   p = await open("accessibility.html", 390, 844); await p.click(".menu-btn"); await sleep(200);
-  await Promise.all([p.waitForNavigation({ waitUntil: "networkidle0" }), p.click('#mnav a[href="./#contact"]')]); await sleep(1500);
+  await Promise.all([p.waitForNavigation({ waitUntil: "networkidle2" }), p.click('#mnav a[href="./#contact"]')]); await sleep(1500);
   s = await p.evaluate(() => ({ top: Math.round(document.getElementById("contact").getBoundingClientRect().top), y: Math.round(scrollY) }));
   check("מעמוד ההצהרה ל'צור קשר': כן מגיע לסעיף", s.y > 500 && Math.abs(s.top) < 120, s);
   await p.browserContext().close();
@@ -301,7 +318,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const cl = sel => { const el = document.querySelector(sel); if (el) el.click(); else got.push("MISSING " + sel); };
     cl("#top a[href^='https://wa.me/']"); cl("#contact a[href^='tel:']"); cl("#contact a[href^='mailto:']"); cl("#contact a[href*='instagram']"); cl(".fab.ig"); cl("#contact a[href*='easy.co.il']");
     cl(".langs button[data-lang='fr']"); cl("header a[href='#services']"); cl("a.more"); cl(".chip[data-cat='showers']"); cl("#g-showers .zoom"); cl(".lb-next"); cl("#lb-wa");
-    document.querySelector("video").dispatchEvent(new Event("play"));
+    document.querySelector("video:not(#herofilm)").dispatchEvent(new Event("play"));
     let blocked = 0; document.addEventListener("securitypolicyviolation", () => blocked++);
     try { await fetch("https://example.com/count?p=x", { mode: "no-cors" }); } catch (e) {}
     await new Promise(r => setTimeout(r, 300));
@@ -346,7 +363,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.browserContext().close();
   { const ctx = await browser.createBrowserContext(); p = await ctx.newPage(); await p.setViewport({ width: 390, height: 844 });
     await p.evaluateOnNewDocument(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; });
-    await p.goto(BASE + "sim.html", { waitUntil: "networkidle0" }); await sleep(800);
+    await p.goto(BASE + "sim.html", { waitUntil: "networkidle2" }); await sleep(800);
     s = await p.evaluate(() => ({ no: !document.getElementById("sim-no").hidden, load: document.getElementById("sim-load").hidden, cv: document.getElementById("sim-cv").hidden, eng: typeof AE3D, wa: document.getElementById("sim-wa").href.indexOf("https://wa.me/972543547192") === 0 }));
     check("הדמיה בלי WebGL: הודעה ברורה, המנוע לא נטען, וכפתור הוואטסאפ עדיין עובד", s.no && s.load && s.cv && s.eng === "undefined" && s.wa, s); await ctx.close(); }
   p = await open("index.html", 1440, 900);
