@@ -219,8 +219,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("הפחתת תנועה: התמונה נפתחת בלי הזזה, בלי ספירה ובלי כניסת כותרת", s.open && (s.tf === "none" || s.tf === "matrix(1, 0, 0, 1, 0, 0)") && s.num === "12" && s.h1 === "none", s);
   await p.browserContext().close();
   // ----- עמוד העבודות -----
-  { const G = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery.json"), "utf8")); const cats = Object.keys(G).filter(c => G[c].length); const total = cats.reduce((a, c) => a + G[c].length, 0);
-    const miss = []; for (const c of cats) for (const it of G[c]) for (const sfx of ["", "-t"]) { const f = path.join(__dirname, "..", "assets", "g", c + "-" + String(it.n).padStart(3, "0") + sfx + ".webp"); if (!fs.existsSync(f) || fs.statSync(f).size < 2000) miss.push(f); }
+  { const G = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery.json"), "utf8"));
+    G.handles = JSON.parse(fs.readFileSync(path.join(__dirname, "handles.json"), "utf8")).reduce((a, f) => a.concat(f.items), []);   /* הידיות: קטלוג לפי סדרה, מקובץ נפרד */
+    const cats = Object.keys(G).filter(c => G[c].length); const total = cats.reduce((a, c) => a + G[c].length, 0);
+    const miss = []; for (const c of cats) for (const it of G[c]) for (const sfx of ["", "-t"]) { const f = path.join(__dirname, "..", "assets", "g", c + "-" + String(it.n).padStart(3, "0") + sfx + ".webp"); if (!fs.existsSync(f) || fs.statSync(f).size < (c === "handles" ? 700 : 2000)) miss.push(f); }
     check("עבודות: לכל תמונה ברשימה יש קובץ ממוזער וקובץ גדול (" + total + " תמונות)", miss.length === 0 && total > 400, miss.slice(0, 5));
     for (const [lang, w, h] of [["he", 1440, 900], ["fr", 390, 844], ["en", 320, 700]]) {
       p = await open("works.html" + (lang === "he" ? "" : "?lang=" + lang), w, h);
@@ -423,6 +425,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("CSP חוסם סקריפט מוזרק ותמונה מאתר זר", !inj.ran && inj.blocked >= 2, inj);
   await p.browserContext().close();
   const real = errors.filter(e => !/example\.com|Content Security Policy|securitypolicy/i.test(e));
+  // ----- מדור הידיות: קטלוג לפי סדרה, לכל ידית שם, תמונה וגוונים -----
+  { const H = JSON.parse(fs.readFileSync(path.join(__dirname, "handles.json"), "utf8")); const nH = H.reduce((a, f) => a + f.items.length, 0);
+    for (const [lang, w] of [["he", 390], ["en", 320], ["fr", 1440]]) {
+      const hp = await open("works.html?cat=handles&lang=" + lang, w, 800);
+      const hs = await hp.evaluate(() => { const sec = document.getElementById("g-handles"), cards = [...sec.querySelectorAll(".hcard")];
+        return { vis: !sec.hidden, fams: sec.querySelectorAll(".hfam").length, cards: cards.length, over: document.documentElement.scrollWidth > innerWidth + 1,
+          bad: cards.filter(c => !c.querySelector(".zoom img") || !c.querySelector("h4").textContent.trim() || c.querySelectorAll("p span").length < 2).length,
+          names: new Set(cards.map(c => c.querySelector("h4").textContent.trim())).size,
+          heb: document.documentElement.lang === "he" ? 0 : [...sec.querySelectorAll("h2,h3,h4,p,span")].filter(e => /[א-ת]/.test(e.textContent)).length,
+          old: [...document.querySelectorAll("img")].filter(i => /handles-\d+/.test(i.getAttribute("src")) && !i.closest(".hcard") && !i.closest(".cat")).length }; });
+      check("ידיות " + lang + " " + w + ": " + H.length + " סדרות, " + nH + " ידיות, לכל אחת שם וגוונים, בלי עברית בתרגום ובלי גלילה לרוחב",
+        hs.vis && hs.fams === H.length && hs.cards === nH && hs.names === nH && hs.bad === 0 && hs.heb === 0 && !hs.over && hs.old === 0, hs);
+      await hp.close(); } }
   check("אין שגיאות בדפדפן ואין קבצים חסרים", real.length === 0, real.slice(0, 5));
   console.log(out.join("\n")); console.log("\n" + (out.length - failed) + "/" + out.length + " passed");
   await browser.close(); process.exit(failed ? 1 : 0);

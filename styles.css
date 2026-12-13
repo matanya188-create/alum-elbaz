@@ -527,3 +527,12 @@ html.hc .nav .links a.me,html.hc .mnav a.me{color:#fff;border-color:#fff}
 .tr-askb .btn{width:100%;justify-content:center;min-height:48px}
 #tr-ask-yes{background:#fff;color:#b3261e;border:1.5px solid #b3261e}
 html.trprt #tr-ask{display:none}
+
+/* מדור הידיות: קטלוג לפי סדרה. תמונת מוצר על רקע לבן, שם הידית והגוונים */
+.hlead{margin-top:8px;color:var(--muted);max-width:60ch}
+.hfam{margin-top:30px;font-size:1.08rem;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hgrid{margin-top:14px}
+.hcard .zoom,.cat img[src*="/handles-"]{background:#fff}
+.cat img[src*="/handles-"]{object-fit:contain}
+.hcard h4{margin-top:9px;font-size:1rem;font-weight:700;letter-spacing:.01em}
+.hcard p{margin-top:3px;font-size:.84rem;line-height:1.45;color:var(--muted)}

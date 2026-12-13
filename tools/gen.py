@@ -142,6 +142,10 @@ GAL = json.load(open(os.path.join(ROOT, "tools", "gallery.json")))
 CATS = [("windows", "חלונות"), ("vitrines", "ויטרינות"), ("belgian", "פרופיל"), ("doors", "דלתות"), ("shutters", "תריסים"),
         ("closures", "סגירות חורף ומרפסות"), ("showers", "מקלחונים"), ("pergolas", "פרגולות"), ("fences", "גדרות ושערים"),
         ("office", "דלתות ומחיצות למשרדים"), ("cladding", "חיפוי אלומיניום"), ("screens", "רשתות פליסה"), ("handles", "ידיות")]
+# הידיות: לא תמונות עבודות אלא קטלוג, לפי משפחות, עם שם וגוונים (tools/handles.py)
+HND = json.load(io.open(os.path.join(ROOT, "tools", "handles.json"), encoding="utf-8"))
+GAL["handles"] = [it for f in HND for it in f["items"]]
+HPICK = [next(it for it in GAL["handles"] if it["name"] == n) for n in ("BAU 05", "דרור")]   # שתי התמונות בעמוד הבית
 CATS = [(c, n) for c, n in CATS if GAL.get(c)]
 # סרטונים שמוצגים בסוף התחום בעמוד העבודות. v01 בלי קול; v02 עם קול, אחרי חיתוך הפנייה בשם ללקוח בתחילתו (1.22 שניות)
 VID = json.load(open(os.path.join(ROOT, "tools", "gallery_videos.json")))
@@ -162,15 +166,29 @@ def gimg(c, name, it, sizes):
 gal = "\n".join(
     ('      <li class="cat rv"><h3 data-i18n="g.{c}">{t}</h3><div class="pair">{a}{b}</div>'
      '<a class="more" href="works.html?cat={c}" data-keep-lang><span data-i18n="g.more">לכל התמונות</span><span class="sr">: </span><span class="sr" data-i18n="g.{c}">{t}</span> <span dir="ltr">({n})</span></a></li>'
-     ).format(c=c, t=t_, n=len(GAL[c]), a=gimg(c, t_, GAL[c][0], "(min-width:860px) 16vw, 46vw"),
-              b=gimg(c, t_, GAL[c][1], "(min-width:860px) 16vw, 46vw") if len(GAL[c]) > 1 else "")
+     ).format(c=c, t=t_, n=len(GAL[c]), a=gimg(c, t_, (HPICK if c == "handles" else GAL[c])[0], "(min-width:860px) 16vw, 46vw"),
+              b=gimg(c, t_, (HPICK if c == "handles" else GAL[c])[1], "(min-width:860px) 16vw, 46vw") if len(GAL[c]) > 1 else "")
     for c, t_ in CATS)
 
 chips = "\n".join('      <button type="button" class="chip" data-cat="{c}" aria-pressed="false"><span data-i18n="g.{c}">{t}</span> <span class="cnt" dir="ltr">{n}</span></button>'.format(c=c, t=t_, n=len(GAL[c])) for c, t_ in CATS)
-gsecs = "\n".join(
-    '    <section class="gcat" id="g-{c}" data-g="{c}" aria-labelledby="gh-{c}"><h2 id="gh-{c}" data-i18n="g.{c}">{t}</h2><ul class="ggrid">\n{items}\n    </ul></section>'.format(
-        c=c, t=t_, items="\n".join("      <li>" + gimg(c, t_, it, "(min-width:1200px) 230px, (min-width:860px) 24vw, (min-width:600px) 32vw, 48vw") + "</li>" for it in GAL[c]) + gvids(c))
-    for c, t_ in CATS)
+GSZ = "(min-width:1200px) 230px, (min-width:860px) 24vw, (min-width:600px) 32vw, 48vw"
+
+
+def hcard(it):
+    name = ('<h4 data-i18n="hn.%s">%s</h4>' % (it["nk"], it["name"])) if it["nk"] else ('<h4><bdi>%s</bdi></h4>' % it["name"])
+    cols = ", ".join('<span data-i18n="hc.%s">%s</span>' % (k, t) for k, t in it["cols"])
+    return '      <li class="hcard">' + gimg("handles", "ידיות", it, GSZ) + name + '<p><span data-i18n="h.col">גוונים</span>: ' + cols + '</p></li>'
+
+
+def gsec(c, t_):
+    head = '    <section class="gcat" id="g-{c}" data-g="{c}" aria-labelledby="gh-{c}"><h2 id="gh-{c}" data-i18n="g.{c}">{t}</h2>'.format(c=c, t=t_)
+    if c == "handles":
+        return head + '<p class="hlead" data-i18n="h.lead">ידיות קליל לפי סדרה. מתחת לכל ידית מופיעים הגוונים שבהם היא מגיעה.</p>\n' + "\n".join(
+            '    <h3 class="hfam" data-i18n="hf.{k}">{t}</h3><ul class="ggrid hgrid">\n{items}\n    </ul>'.format(k=f["k"], t=f["t"], items="\n".join(hcard(it) for it in f["items"])) for f in HND) + "</section>"
+    return head + '<ul class="ggrid">\n{items}\n    </ul></section>'.format(items="\n".join("      <li>" + gimg(c, t_, it, GSZ) + "</li>" for it in GAL[c]) + gvids(c))
+
+
+gsecs = "\n".join(gsec(c, t_) for c, t_ in CATS)
 
 WORKS = '''
 <main id="main" class="works">

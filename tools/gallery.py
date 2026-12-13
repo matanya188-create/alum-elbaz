@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = r"C:\Users\matan\Desktop\אלום אלבז\תמונות של עבודות"
 OUT = os.path.join(ROOT, "assets", "g")
-ORDER = ["windows", "vitrines", "belgian", "doors", "shutters", "closures", "showers", "pergolas", "fences", "office", "cladding", "screens", "handles"]
+ORDER = ["windows", "vitrines", "belgian", "doors", "shutters", "closures", "showers", "pergolas", "fences", "office", "cladding", "screens"]
 # שתי התמונות שמוצגות בעמוד הבית לכל תחום (מספר בלוחות shots/sheets2); הן גם הראשונות בגלריה
 FIRST = {"windows": [121, 202], "vitrines": [289, 236], "belgian": [245, 206], "doors": [127, 266], "shutters": [154, 230], "closures": [189, 255],
          "showers": [312, 330], "pergolas": [367, 411], "fences": [14, 10], "office": [15, 220], "cladding": [21, 20], "screens": [452, 451]}
@@ -14,7 +14,6 @@ FIRST = {"windows": [121, 202], "vitrines": [289, 236], "belgian": [245, 206], "
 CROP = {429: (0, .07), 433: (0, .07), 324: (.05, 0)}
 # אותו צילום פעמיים (צילום מסך של אותה תמונה או אותו סרטון)
 DROP = {325, 318}
-HANDLES = [("1.jpg", None), ("4.jpg", None), ("5.jpg", (.045, .065)), ("2.jpg", None), ("3.jpg", None)]
 
 
 def bands(g, axis):
@@ -61,8 +60,7 @@ for i, it in enumerate(items):
     if c is None: print("NOT IN MAP", it); continue
     if c != "-" and i not in DROP: by[c].append((i, os.path.join(SRC, it["dir"], it["file"]), CROP.get(i)))
 for c in by: by[c].sort(key=lambda t: (FIRST.get(c, []).index(t[0]) if t[0] in FIRST.get(c, []) else 99, t[0]))
-by["handles"] = [("h%d" % k, os.path.join(ROOT, "src-img", "handles", f), cr) for k, (f, cr) in enumerate(HANDLES)]
-if os.path.isdir(OUT): shutil.rmtree(OUT)
+if os.path.isdir(OUT): shutil.rmtree(OUT)   # מוחק גם את תמונות הידיות: להריץ אחר כך python tools/handles.py
 os.makedirs(OUT)
 man = {}; log = {"trim": [], "small": [], "dup": []}
 for c in ORDER:
