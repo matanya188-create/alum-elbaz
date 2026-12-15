@@ -5,14 +5,9 @@ import { initializeApp } from "./fb/firebase-app.js";
 import { getAuth, connectAuthEmulator, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "./fb/firebase-auth.js";
 
 const d = document, $ = id => d.getElementById(id);
-/* סביבת בדיקה: רק כשהעמוד מוגש מהמחשב המקומי ועם emu=1. באתר האמיתי התנאי לא יכול להתקיים. */
-const EMU = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
-const CFG = EMU ? { apiKey: "demo-key", authDomain: "localhost", projectId: "demo-alum", appId: "demo" }
-  : { apiKey: "AIzaSyDX19_rWMZ-BDyO0DjvsGViJR75xE1nKMY", authDomain: "alum-elbaz.firebaseapp.com", projectId: "alum-elbaz", appId: "1:631687751074:web:e8bf773dbfdb62200dfefb" };
-const TEAM = "albaz", STAGES = 7;
-/* אתר הבדיקה בלבד: קובץ track-demo.js (שלא קיים באתר האמיתי) מגדיר נתוני דוגמה, ואז העמוד לא פונה לשרת בכלל. */
-const DEMO = typeof window.AE_TRACK_DEMO === "function" ? window.AE_TRACK_DEMO : null;
-const DOCS = (EMU ? "http://127.0.0.1:8085" : "https://firestore.googleapis.com") + "/v1/projects/" + CFG.projectId + "/databases/(default)/documents/teams/" + TEAM;
+/* ההגדרות וההודעה הקופצת משותפות לכל עמודי האתר: notify.js, שנטען לפני הקובץ הזה */
+const N = window.__aeNotify, EMU = N.EMU, CFG = N.CFG, DEMO = N.DEMO, DOCS = N.DOCS;
+const STAGES = 7;
 const REST = DOCS + ":runQuery";
 /* לפני שליחת קוד: בודקים שיש הזמנה על המספר, כדי לא לשלוח SMS למי שאין לו הזמנה. true = יש, false = אין, null = לא הצלחנו לבדוק. */
 async function hasOrder(p) { try { const r = await fetch(DOCS + "/trackidx/" + p.replace(/\D/g, "") + (EMU ? "" : "?key=" + CFG.apiKey)); return r.status === 200 ? true : r.status === 404 ? false : null; } catch (e) { return null; } }
@@ -38,7 +33,10 @@ const app = initializeApp(CFG), auth = getAuth(app);
 if (EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); auth.settings.appVerificationDisabledForTesting = true; }
 let verifier = null, pending = null, orders = [], phone = "";
 /* שם הלקוח נשמר במכשיר שלו בלבד, כדי שכפתור "אזור אישי" בתפריט יציג "שלום, <שם>" בכל עמודי האתר. נמחק ביציאה. */
-function setMe(name) { try { if (name) localStorage.setItem("ae_me", String(name).slice(0, 60)); else localStorage.removeItem("ae_me"); } catch (e) {} if (window.__aeMe) window.__aeMe(); }
+function setMe(name) { try { if (name) localStorage.setItem("ae_me", String(name).slice(0, 60)); else localStorage.removeItem("ae_me"); } catch (e) {} if (window.__aeMe) window.__aeMe(); if (!name) N.forget(); }
+/* מעדכן את ההודעה הקופצת והנקודה האדומה: הלקוח רואה עכשיו את ההזמנות */
+const demo = () => DEMO(phone).map(o => Object.assign({ id: o.no }, o));
+const told = () => { if (orders.length) N.apply(orders.map(o => ({ id: o.id, no: o.no, done: o.done })), true); };
 
 function authErr(e) {
   const c = (e && e.code) || "";
@@ -69,7 +67,7 @@ box.fin.addEventListener("submit", async ev => {
 box.fcode.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const code = $("tr-otp").value.replace(/\D/g, ""), btn = $("tr-go");
-  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); try { localStorage.setItem("ae_demo_ph", phone); } catch (e) {} return; }
+  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = demo(); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); try { localStorage.setItem("ae_demo_ph", phone); } catch (e) {} return; }
   if (code.length !== 6 || !pending) { fail("e.code"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait2");
   try { await pending.confirm(code); pending = null; } catch (e) { const k = authErr(e); fail(k === "e.send" ? "e.code" : k); $("tr-otp").focus(); }
@@ -101,7 +99,7 @@ async function load(user) {
     let dd = {}; try { dd = JSON.parse(str("d")) || {}; } catch (e) {}
     const done = {}; if (dd.done && typeof dd.done === "object") for (let i = 0; i < STAGES; i++) { const v = +dd.done[i]; if (v > 0) done[i] = v; }
     const txt = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
-    out.push({ no: str("no").slice(0, 12), name: str("name").slice(0, 100), addr: str("addr").slice(0, 200), title: str("title").slice(0, 200),
+    out.push({ id: String(x.document.name).split("/").pop(), no: str("no").slice(0, 12), name: str("name").slice(0, 100), addr: str("addr").slice(0, 200), title: str("title").slice(0, 200),
       done: done, upd: txt(dd.upd, 600), updAt: +dd.updAt || 0, eta: txt(dd.eta, 120), next: txt(dd.next, 200), ua: Date.parse((f.ua && f.ua.timestampValue) || "") || 0 });
   });
   out.sort((a, b) => b.ua - a.ua);
@@ -170,12 +168,21 @@ if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) r
 
 /* אתר הבדיקה: נשארים מחוברים בין עמודים, כמו שהכניסה האמיתית נשמרת במכשיר עד "יציאה". */
 if (DEMO) { let sp = ""; try { sp = normPhone(localStorage.getItem("ae_demo_ph") || "") || (localStorage.getItem("ae_me") ? "+972500000000" : ""); } catch (e) {}
-  if (sp) { phone = sp; orders = DEMO(phone); render(); show("out"); setMe(orders.length ? orders[0].name : ""); } else show("fin"); }
+  if (sp) { phone = sp; orders = demo(); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); } else show("fin"); }
 else onAuthStateChanged(auth, async user => {
   fail("");
   if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; setMe(""); show("fin"); return; }
   show("load");
-  try { orders = await load(user); render(); show("out"); setMe(orders.length ? orders[0].name : ""); }
+  try { orders = await load(user); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); }
   catch (e) { show("out"); orders = []; render(); $("tr-none").hidden = true; fail("e.load"); }
   if (EMU) window.__track = { n: orders.length, token: await user.getIdToken() };   /* לבדיקות המקומיות בלבד */
+});
+/* האזור האישי פתוח: בודקים מדי פעם אם יש עדכון, ומציירים מחדש רק אם משהו השתנה */
+N.every(async () => {
+  if (box.out.hidden || !orders.length || d.documentElement.classList.contains("trprt")) return;
+  const u = auth.currentUser; if (!DEMO && !u) return;
+  const fresh = DEMO ? demo() : await load(u);
+  if (box.out.hidden) return;
+  if (JSON.stringify(fresh) !== JSON.stringify(orders)) { orders = fresh; render(); }
+  told();
 });

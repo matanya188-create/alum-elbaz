@@ -347,7 +347,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.browserContext().close();
   }
   { const h = fs.readFileSync(path.join(__dirname, "..", "track.html"), "utf8"), csp = (/Content-Security-Policy" content="([^"]*)"/.exec(h) || [])[1] || "", idx = (/Content-Security-Policy" content="([^"]*)"/.exec(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")) || [])[1] || "";
-    check("מעקב: ה-CSP מתיר רק את Firebase ו-reCAPTCHA, בלי כתובות מקומיות, ושאר העמודים לא השתנו", /identitytoolkit\.googleapis\.com/.test(csp) && !/127\.0\.0\.1|localhost|unsafe/.test(csp) && /default-src 'none'/.test(csp) && /noindex/.test(h) && !/googleapis|recaptcha|frame-src/.test(idx), csp); }
+    check("מעקב: ה-CSP מתיר רק את Firebase ו-reCAPTCHA, בלי כתובות מקומיות, ושאר העמודים מתירים רק את Firebase", /identitytoolkit\.googleapis\.com/.test(csp) && !/127\.0\.0\.1|localhost|unsafe/.test(csp) && /default-src 'none'/.test(csp) && /noindex/.test(h) && !/recaptcha|frame-src|gstatic|127\.0\.0\.1|localhost|unsafe/.test(idx) && (idx.match(/https:\/\/[^ ;]+/g) || []).every(u => /^https:\/\/((identitytoolkit|securetoken|firestore)\.googleapis\.com|alumelbaz\.goatcounter\.com\/count)$/.test(u)), csp); }
   // ----- עמוד ההדמיה התלת-ממדית -----
   for (const lang of ["he", "en", "fr"]) for (const [w, h] of [[320, 640], [390, 844], [900, 1000], [1440, 900]]) {
     p = await open("sim.html?lang=" + lang, w, h, { reduce: true });

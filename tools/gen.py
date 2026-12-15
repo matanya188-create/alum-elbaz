@@ -45,7 +45,7 @@ LINKS = '''      <li><a href="{h}#services" data-i18n="nav.what">מה אנחנו
       <li><a href="{h}#process" data-i18n="nav.process">התהליך</a></li>
       <li><a href="sim.html" data-keep-lang data-i18n="nav.sim">הדמיה</a></li>
       <li><a href="{h}#contact" data-i18n="nav.contact">צור קשר</a></li>
-      <li><a class="me" href="track.html" data-keep-lang><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1.600-3.500 4.500-5 8-5s6.400 1.500 8 5"/></svg><span class="me-a" data-i18n="nav.me">אזור אישי</span><span class="me-b" hidden><span data-i18n="nav.hi">שלום,</span> <bdi class="me-n"></bdi></span></a></li>
+      <li><a class="me" href="track.html" data-keep-lang><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1.600-3.500 4.500-5 8-5s6.400 1.500 8 5"/></svg><span class="me-a" data-i18n="nav.me">אזור אישי</span><span class="me-b" hidden><span data-i18n="nav.hi">שלום,</span> <bdi class="me-n"></bdi><span class="sr me-w" hidden data-i18n="nt.sr">, יש עדכון בהזמנה</span></span></a></li>
 '''
 
 NAV = '''<header class="nav">
@@ -305,7 +305,21 @@ DOC = '''
 
 '''
 
-CSP_GC = (" connect-src %s;" % GCURL) if GC else ""
+# AE_EMU=1 מוסיף לכל העמודים את כתובות האמולטור המקומי, לבדיקות בלבד. לא לפרסם קובץ שנוצר כך.
+EMU = os.environ.get("AE_EMU") == "1"
+FB_HOSTS = "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com" + (" http://127.0.0.1:9099 http://127.0.0.1:8085" if EMU else "")
+# כל העמודים: לקוח שמחובר לאזור האישי מקבל הודעה קופצת על התקדמות בהזמנה (notify.js), ולכן מותרת פנייה ל-Firebase
+CSP_GC = " connect-src %s;" % " ".join(x for x in (GCURL, FB_HOSTS) if x)
+STG = ["קליטת הזמנה", "הכנת חומר וצביעה", "מדידות סופיות", "ייצור במפעל", "מוכן להתקנה", "התקנה בשטח", "מסירה ואחריות"]
+NT = '''<dialog id="nt" aria-labelledby="nt-h">
+  <h2 id="nt-h" data-i18n="nt.h">יש עדכון בהזמנה שלכם</h2>
+  <ul id="nt-l"></ul>
+  <a class="btn" id="nt-go" href="track.html" data-keep-lang data-i18n="nt.go">לצפייה בהזמנה</a>
+  <button type="button" class="btn" id="nt-x" data-i18n="nt.x">סגירה</button>
+</dialog>
+<div id="nt-t" hidden><span data-k="ord" data-i18n="nt.ord">הזמנה</span><span data-k="done" data-i18n="nt.done">הושלם השלב:</span><span data-k="next" data-i18n="nt.next">השלב הבא:</span><span data-k="given" data-i18n="nt.given">ההזמנה נמסרה, ותעודת האחריות מחכה לכם באזור האישי.</span>''' + "".join('<span data-k="st%d" data-i18n="tr.st%d">%s</span>' % (i, i, t) for i, t in enumerate(STG, 1)) + "</div>\n"
+assert TAIL.count('<script src="site.js') == 1
+TAIL = TAIL.replace('<script src="site.js', NT + '<script type="module" src="notify.js?v=%s"></script>\n<script src="site.js' % ver("notify.js"))
 GCS = ('<script data-goatcounter="%s" src="gc.js?v=%s" defer></script>\n' % (GCURL, ver("gc.js"))) if GC else ""
 index = (HEAD.format(page="", title=T1, desc=D1, tk="", vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC) + nav(True)
          + MAIN.format(hero=pic("hero", eager=True), wa=WA, tiles=tiles, facts=li(FACTS), gal=gal, steps=li(STEPS), endimg=pic("contact"))
@@ -434,9 +448,6 @@ TRACKP = '''
 
 ''' % dict(wa=WA, spans='''<span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span><span data-k="done" data-i18n="tr.done">הושלם</span><span data-k="cur" data-i18n="tr.cur">בתהליך</span><span data-k="wait" data-i18n="tr.wait">ממתין</span><span data-k="ord" data-i18n="tr.ord">הזמנה</span><span data-k="hello" data-i18n="tr.hello">שלום,</span><span data-k="prog" data-i18n="tr.prog">התקדמות</span><span data-k="delivered" data-i18n="tr.delivered">הפרויקט נמסר</span><span data-k="upd" data-i18n="tr.upd">עדכון מהחברה</span><span data-k="eta" data-i18n="tr.eta">צפי להתקנה (משוער, לא סופי)</span><span data-k="next" data-i18n="tr.next">הפעולה הבאה</span><span data-k="wr" data-i18n="tr.wr">תעודת אחריות</span><span data-k="wr.name" data-i18n="tr.wr.name">שם הלקוח</span><span data-k="wr.no" data-i18n="tr.wr.no">מספר הזמנה</span><span data-k="wr.addr" data-i18n="tr.wr.addr">כתובת</span><span data-k="wr.title" data-i18n="tr.wr.title">תיאור העבודה</span><span data-k="wr.given" data-i18n="tr.wr.given">תאריך המסירה</span><span data-k="wr.until" data-i18n="tr.wr.until">האחריות בתוקף עד</span><span data-k="wr.txt" data-i18n="tr.wr.txt">אלום אלבז מעניקה אחריות לשנה אחת מיום המסירה על העבודה שבוצעה בהזמנה זו.</span><span data-k="wr.print" data-i18n="tr.wr.print">הדפסה או שמירה כ-PDF</span><span data-k="e.phone" data-i18n="tr.e.phone">מספר הטלפון לא תקין. מקלידים מספר נייד ישראלי, למשל 050-1234567.</span><span data-k="e.send" data-i18n="tr.e.send">לא הצלחנו לשלוח קוד כרגע. נסו שוב בעוד כמה דקות, או כתבו לנו ב-WhatsApp.</span><span data-k="e.many" data-i18n="tr.e.many">נשלחו יותר מדי בקשות מהמכשיר הזה. נסו שוב מאוחר יותר.</span><span data-k="e.code" data-i18n="tr.e.code">הקוד לא נכון. בדקו את ההודעה ונסו שוב.</span><span data-k="e.exp" data-i18n="tr.e.exp">תוקף הקוד פג. בקשו קוד חדש.</span><span data-k="e.load" data-i18n="tr.e.load">לא הצלחנו לטעון את ההזמנה. בדקו את החיבור לאינטרנט ונסו שוב.</span><span data-k="sent" data-i18n="tr.sent">שלחנו קוד למספר</span><span data-k="pctnote" data-i18n="tr.pctnote">האחוז מראה כמה שלבים הושלמו, ואינו התחייבות לזמן שנותר.</span><span data-k="wr.sub" data-i18n="tr.wr.sub">אחריות לשנה</span><span data-k="e.none" data-i18n="tr.e.none">לא מצאנו הזמנה על המספר הזה, ולכן לא נשלח קוד. בדקו שזה המספר שמסרתם לנו, או כתבו לנו ב-WhatsApp.</span><span data-k="wait1" data-i18n="tr.wait1">שולח…</span><span data-k="wait2" data-i18n="tr.wait2">בודק…</span>''')
 # עמוד המעקב: הלקוח נכנס בקוד SMS (Firebase Auth) ורואה רק הזמנות שרשומות על המספר שלו. רק כאן מותרות פניות ל-Firebase ול-reCAPTCHA.
-# AE_EMU=1 מוסיף לעמוד הזה את כתובות האמולטור המקומי, לבדיקות בלבד. לא לפרסם קובץ שנוצר כך.
-EMU = os.environ.get("AE_EMU") == "1"
-FB_HOSTS = "https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com" + (" http://127.0.0.1:9099 http://127.0.0.1:8085" if EMU else "")
 trackhead = HEAD.format(page="track.html", title="מעקב הזמנה | אלום אלבז", desc="מעקב אחרי שלבי ההזמנה שלכם באלום אלבז, מקליטת ההזמנה ועד המסירה.", tk=' data-title-key="tr.title"', vcss=ver("styles.css"), vboot=ver("boot.js"),
                         csp_gc=" connect-src %s %s;" % (GCURL, FB_HOSTS) if GC else " connect-src %s;" % FB_HOSTS)
 trackhead = trackhead.replace("script-src 'self';", "script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;").replace('<meta name="referrer"', '<meta name="robots" content="noindex">\n<meta name="referrer"')
