@@ -195,6 +195,11 @@ html.hc .works::before{display:none}
 .chip[aria-pressed="true"] .cnt{color:#3a4046}
 .gcat{padding-block:34px 0}
 .gcat[hidden]{display:none}
+.subchips{margin-top:16px}
+.subchips .chip{min-height:44px;font-size:.88rem;border-style:dashed}
+.subchips .chip[aria-pressed="true"]{border-style:solid}
+.gsub[hidden]{display:none}
+.gsub .hfam{margin-top:26px}
 .gcat h2{font-size:1.35rem;max-width:none}
 .ggrid{margin-top:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ggrid .zoom{aspect-ratio:1/1}

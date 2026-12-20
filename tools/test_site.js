@@ -177,18 +177,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => document.querySelectorAll(".zoom")[2].scrollIntoView({ behavior: "instant", block: "center" })); await sleep(300);
   await p.evaluate(() => document.querySelectorAll(".zoom")[2].focus()); await p.keyboard.press("Enter"); await sleep(700);
   const lbState = () => p.evaluate(() => { const lb = document.getElementById("lb"), im = document.getElementById("lb-img"), r = im.getBoundingClientRect(); return { open: lb.open, src: im.getAttribute("src"), ok: im.complete && im.naturalWidth > 0, alt: im.alt, cap: document.getElementById("lb-cap").textContent, n: document.getElementById("lb-n").textContent, inside: lb.contains(document.activeElement), lock: document.documentElement.classList.contains("lb-open"), fits: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.width > 200, op: getComputedStyle(lb).opacity, back: document.activeElement === document.querySelectorAll(".zoom")[2] }; });
+  const NV = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery.json"), "utf8")).items, nVit = NV.vitrines.length, nSh = NV.showers.length;
   s = await lbState();
-  check("הגדלה מעמוד הבית: נפתחת בתוך התחום שלה (ויטרינות), עם כיתוב, מונה של התחום ומיקוד בתוך החלון", s.open && /vitrines-001\.webp$/.test(s.src) && s.ok && s.alt === "ויטרינות 1" && s.cap === "ויטרינות" && s.n === "1 / 38" && s.inside && s.lock && s.fits && s.op === "1", s);
+  check("הגדלה מעמוד הבית: נפתחת בתוך התחום שלה (ויטרינות), עם כיתוב, מונה של התחום ומיקוד בתוך החלון", s.open && /vitrines-001\.webp$/.test(s.src) && s.ok && s.alt === "ויטרינות 1" && s.cap === "ויטרינות" && s.n === "1 / " + nVit && s.inside && s.lock && s.fits && s.op === "1", s);
   await axe(p, "עם תמונה מוגדלת");
   await p.screenshot({ path: path.join(SHOTS, "site_lb_desk.png") });
   await p.keyboard.press("ArrowLeft"); await sleep(500); s = await lbState();
-  check("הגדלה: חץ שמאלה בעברית עובר לתמונה הבאה", s.n === "2 / 38" && /vitrines-002\.webp$/.test(s.src) && s.ok, s);
+  check("הגדלה: חץ שמאלה בעברית עובר לתמונה הבאה", s.n === "2 / " + nVit && /vitrines-002\.webp$/.test(s.src) && s.ok, s);
   await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await sleep(500); s = await lbState();
-  check("הגדלה: חץ ימינה חוזר אחורה", s.n === "38 / 38" && s.ok, s);
+  check("הגדלה: חץ ימינה חוזר אחורה", s.n === nVit + " / " + nVit && s.ok, s);
   await p.click(".lb-prev"); await sleep(400); s = await lbState();
-  check("הגדלה: כפתור הקודם, ומהראשונה ממשיכים לאחרונה", s.n === "37 / 38", s);
+  check("הגדלה: כפתור הקודם, ומהראשונה ממשיכים לאחרונה", s.n === (nVit - 1) + " / " + nVit, s);
   await p.click(".lb-prev"); await sleep(400); s = await lbState();
-  check("הגדלה: מעבר מעגלי לתמונה האחרונה", s.n === "36 / 38" && s.ok, s);
+  check("הגדלה: מעבר מעגלי לתמונה האחרונה", s.n === (nVit - 2) + " / " + nVit && s.ok, s);
   await p.keyboard.press("Escape"); await sleep(500); s = await lbState();
   check("הגדלה: Escape סוגר, משחרר את הגלילה ומחזיר את המיקוד לתמונה", !s.open && !s.lock && s.back, s);
   await p.evaluate(() => document.querySelectorAll(".zoom")[5].click()); await sleep(500);
@@ -203,14 +204,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   p = await open("index.html?lang=fr", 390, 844); await scrollAll(p);
   s = await p.evaluate(() => ({ z: document.querySelectorAll(".zoom")[0].getAttribute("aria-label"), nx: document.querySelector(".lb-next").getAttribute("aria-label"), he: [...document.querySelectorAll(".zoom,.lb-b,#lb")].filter(e => /[א-ת]/.test(e.getAttribute("aria-label") || "")).length }));
   check("הגדלה fr: התוויות בצרפתית", /^Agrandir l'image: Fenêtres/.test(s.z) && s.nx === "Image suivante" && s.he === 0, s);
-  await p.evaluate(() => { const z = document.querySelectorAll(".zoom")[6]; z.scrollIntoView({ behavior: "instant", block: "center" }); z.click(); }); await sleep(700);
+  await p.evaluate(() => { const z = document.querySelectorAll(".zoom")[10];   /* מקלחונים */ z.scrollIntoView({ behavior: "instant", block: "center" }); z.click(); }); await sleep(700);
   s = await p.evaluate(() => { const im = document.getElementById("lb-img").getBoundingClientRect(); const bs = [...document.querySelectorAll(".lb-b")].map(b => b.getBoundingClientRect()); return { fits: im.top >= 0 && im.bottom <= innerHeight + 1 && im.left >= 0 && im.right <= innerWidth + 1 && im.width > 250, btn: bs.every(r => r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth), over: document.documentElement.scrollWidth > innerWidth + 1, n: document.getElementById("lb-n").textContent }; });
-  check("הגדלה בטלפון: התמונה והכפתורים בתוך המסך, כפתורים 44 פיקסלים לפחות", s.fits && s.btn && !s.over && s.n === "1 / 50", s);
+  check("הגדלה בטלפון: התמונה והכפתורים בתוך המסך, כפתורים 44 פיקסלים לפחות", s.fits && s.btn && !s.over && s.n === "1 / " + nSh, s);
   await p.screenshot({ path: path.join(SHOTS, "site_lb_mob.png") });
   // החלקה באצבע: בכיוון שמאל-לימין (ltr) החלקה שמאלה = הבא
   await p.evaluate(() => { const lb = document.getElementById("lb"); const ev = (t, x) => { const e = new Event(t, { bubbles: true }); e.touches = t === "touchstart" ? [{ clientX: x }] : []; e.changedTouches = [{ clientX: x }]; lb.dispatchEvent(e); }; ev("touchstart", 300); ev("touchend", 120); }); await sleep(400);
   s = await p.evaluate(() => document.getElementById("lb-n").textContent);
-  check("הגדלה בטלפון: החלקה שמאלה עוברת לתמונה הבאה", s === "2 / 50", s);
+  check("הגדלה בטלפון: החלקה שמאלה עוברת לתמונה הבאה", s === "2 / " + nSh, s);
   await p.browserContext().close();
   // הפחתת תנועה: אין ספירה ואין הזזה, התמונה עדיין נפתחת
   p = await open("index.html", 1440, 900, { reduce: true }); await scrollAll(p);
@@ -219,14 +220,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("הפחתת תנועה: התמונה נפתחת בלי הזזה, בלי ספירה ובלי כניסת כותרת", s.open && (s.tf === "none" || s.tf === "matrix(1, 0, 0, 1, 0, 0)") && s.num === "12" && s.h1 === "none", s);
   await p.browserContext().close();
   // ----- עמוד העבודות -----
-  { const G = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery.json"), "utf8"));
+  { const RAW = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery.json"), "utf8")), G = RAW.items;   /* tree: תחומים ותתי-תחומים; items: התמונות לפי מפתח הקובץ */
     G.handles = JSON.parse(fs.readFileSync(path.join(__dirname, "handles.json"), "utf8")).reduce((a, f) => a.concat(f.items), []);   /* הידיות: קטלוג לפי סדרה, מקובץ נפרד */
-    const cats = Object.keys(G).filter(c => G[c].length); const total = cats.reduce((a, c) => a + G[c].length, 0);
-    const miss = []; for (const c of cats) for (const it of G[c]) for (const sfx of ["", "-t"]) { const f = path.join(__dirname, "..", "assets", "g", c + "-" + String(it.n).padStart(3, "0") + sfx + ".webp"); if (!fs.existsSync(f) || fs.statSync(f).size < (c === "handles" ? 700 : 2000)) miss.push(f); }
+    const keys = Object.keys(G).filter(c => G[c].length); const total = keys.reduce((a, c) => a + G[c].length, 0);
+    const SUBS = {}; for (const [k, , subs] of RAW.tree) if (subs) { SUBS[k] = subs.map(x => x[0]); G[k] = SUBS[k].reduce((a, x) => a.concat(G[x]), []); }
+    const cats = RAW.tree.map(x => x[0]).concat("handles");
+    const miss = []; for (const c of keys) for (const it of G[c]) for (const sfx of ["", "-t"]) { const f = path.join(__dirname, "..", "assets", "g", c + "-" + String(it.n).padStart(3, "0") + sfx + ".webp"); if (!fs.existsSync(f) || fs.statSync(f).size < (c === "handles" ? 700 : 2000)) miss.push(f); }
     check("עבודות: לכל תמונה ברשימה יש קובץ ממוזער וקובץ גדול (" + total + " תמונות)", miss.length === 0 && total > 400, miss.slice(0, 5));
+    { const V = JSON.parse(fs.readFileSync(path.join(__dirname, "gallery_videos.json"), "utf8")), cp = require("child_process"), bad = [];
+      for (const n of [1, 2, 3]) { const f = path.join(__dirname, "..", "assets", "g", "pelec-v0" + n + ".mp4"); let t = "missing"; try { t = cp.execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", f]).toString().trim().replace(/\s+/g, ","); } catch (e) {} if (t !== "video") bad.push(n + ":" + t); }
+      check("פרגולה חשמלית: שלושה סרטונים, בלי פס קול", V.pelec.length === 3 && bad.length === 0, bad); }
     for (const [lang, w, h] of [["he", 1440, 900], ["fr", 390, 844], ["en", 320, 700]]) {
       p = await open("works.html" + (lang === "he" ? "" : "?lang=" + lang), w, h);
-      s = await p.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth + 1, secs: document.querySelectorAll(".gcat").length, vis: [...document.querySelectorAll(".gcat:not([hidden])")].map(x => x.dataset.g), imgs: document.querySelectorAll(".gcat img").length, pressed: [...document.querySelectorAll('.chip[aria-pressed="true"]')].map(b => b.dataset.cat), he: document.documentElement.lang !== "he" ? [...document.querySelectorAll("main *")].filter(e => e.children.length === 0 && /[א-ת]/.test(e.textContent + (e.alt || "") + (e.getAttribute("aria-label") || ""))).length : 0, title: document.title, chipH: Math.min(...[...document.querySelectorAll(".chip")].map(b => b.getBoundingClientRect().height)) }));
+      s = await p.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth + 1, secs: document.querySelectorAll(".gcat").length, vis: [...document.querySelectorAll(".gcat:not([hidden])")].map(x => x.dataset.g), imgs: document.querySelectorAll(".gcat img").length, pressed: [...document.querySelectorAll('.chip[data-cat][aria-pressed="true"]')].map(b => b.dataset.cat), he: document.documentElement.lang !== "he" ? [...document.querySelectorAll("main *")].filter(e => e.children.length === 0 && /[א-ת]/.test(e.textContent + (e.alt || "") + (e.getAttribute("aria-label") || ""))).length : 0, title: document.title, chipH: Math.min(...[...document.querySelectorAll(".chip")].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().height)) }));
       check("עבודות " + lang + " " + w + ": כל התחומים והתמונות בדף, מוצג רק הראשון, בלי גלילה לרוחב", !s.over && s.secs === cats.length && s.imgs === total && s.vis.join() === cats[0] && s.pressed.join() === cats[0] && s.he === 0 && s.chipH >= 44 && (lang === "he" || !/[א-ת]/.test(s.title)), s);
       await scrollAll(p);
       s = await p.evaluate(() => { const im = [...document.querySelectorAll(".gcat:not([hidden]) img")]; return { n: im.length, bad: im.filter(i => !(i.complete && i.naturalWidth > 0)).length, sq: im.filter(i => { const r = i.parentElement.getBoundingClientRect(); return Math.abs(r.width - r.height) > 1.5; }).length }; });
@@ -234,7 +240,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await axe(p, "עמוד העבודות " + lang);
       if (lang !== "en") await p.screenshot({ path: path.join(SHOTS, "site_works_page_" + lang + ".png") });
       await p.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); document.querySelector('.chip[data-cat="pergolas"]').click(); }); await sleep(300);
-      s = await p.evaluate(() => ({ vis: [...document.querySelectorAll(".gcat:not([hidden])")].map(x => x.dataset.g).join(), url: location.search, pressed: document.querySelectorAll('.chip[aria-pressed="true"]').length }));
+      s = await p.evaluate(() => ({ vis: [...document.querySelectorAll(".gcat:not([hidden])")].map(x => x.dataset.g).join(), url: location.search, pressed: document.querySelectorAll('.chip[data-cat][aria-pressed="true"]').length }));
       check("עבודות " + lang + ": לחיצה על תחום מחליפה את התצוגה ומעדכנת את הכתובת", s.vis === "pergolas" && /cat=pergolas/.test(s.url) && s.pressed === 1 && (lang === "he" || s.url.includes("lang=" + lang)), s);
       await p.browserContext().close(); }
     p = await open("works.html?cat=showers", 1440, 900);
@@ -245,14 +251,42 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.keyboard.press("ArrowRight"); await sleep(500); s = await p.evaluate(() => document.getElementById("lb-n").textContent);
     check("עבודות: דפדוף אחורה מהראשונה מגיע לאחרונה של אותו תחום", s === G.showers.length + " / " + G.showers.length, s);
     await p.browserContext().close();
+    // תתי-תחומים: "הכול" כברירת מחדל, לחיצה על תת-תחום מציגה רק אותו, וההגדלה מדפדפת רק בו
+    for (const lang of ["he", "fr"]) {
+      p = await open("works.html?cat=windows" + (lang === "he" ? "" : "&lang=" + lang), 390, 844);
+      s = await p.evaluate(() => { const sec = document.getElementById("g-windows"); return { chips: [...sec.querySelectorAll(".chip.sub")].map(b => b.dataset.sub).join(), on: [...sec.querySelectorAll('.chip.sub[aria-pressed="true"]')].map(b => b.dataset.sub).join(), shown: sec.querySelectorAll(".gsub:not([hidden])").length, cnt: [...sec.querySelectorAll(".chip.sub .cnt")].map(x => +x.textContent).join(), over: document.documentElement.scrollWidth > innerWidth + 1, he: document.documentElement.lang === "he" ? 0 : [...sec.querySelectorAll(".chip.sub,h3")].filter(e => /[א-ת]/.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }; });
+      check("תתי-תחומים " + lang + ": בחלונות יש כפתור לכל תת-תחום עם מספר התמונות, 'הכול' מסומן וכולם מוצגים", s.chips === [""].concat(SUBS.windows).join() && s.on === "" && s.shown === SUBS.windows.length && s.cnt === [G.windows.length].concat(SUBS.windows.map(k => G[k].length)).join() && !s.over && s.he === 0, s);
+      await p.evaluate(() => document.querySelector('#g-windows .chip.sub[data-sub="wtilt"]').click()); await sleep(300);
+      s = await p.evaluate(() => { const sec = document.getElementById("g-windows"); return { shown: [...sec.querySelectorAll(".gsub:not([hidden])")].map(x => x.dataset.sub).join(), on: [...sec.querySelectorAll('.chip.sub[aria-pressed="true"]')].map(b => b.dataset.sub).join(), q: location.search, imgs: [...sec.querySelectorAll("img")].filter(i => i.getClientRects().length).length }; });
+      check("תתי-תחומים " + lang + ": לחיצה על תת-תחום מציגה רק אותו ומעדכנת את הכתובת", s.shown === "wtilt" && s.on === "wtilt" && /cat=windows/.test(s.q) && /sub=wtilt/.test(s.q) && s.imgs === G.wtilt.length && (lang === "he" || /lang=fr/.test(s.q)), s);
+      await p.evaluate(() => document.querySelector("#g-wtilt .zoom").click()); await sleep(800);
+      s = await p.evaluate(() => ({ n: document.getElementById("lb-n").textContent, src: document.getElementById("lb-img").getAttribute("src"), cap: document.getElementById("lb-cap").textContent }));
+      check("תתי-תחומים " + lang + ": ההגדלה מדפדפת רק בתמונות של תת-התחום", s.n === "1 / " + G.wtilt.length && /wtilt-001\.webp$/.test(s.src) && s.cap === (lang === "he" ? "קיפ ודריי קיפ" : "Soufflet et oscillo-battant"), s);
+      await p.browserContext().close(); }
+    p = await open("works.html?cat=windows&sub=wfixed", 800, 700);
+    s = await p.evaluate(() => [...document.querySelectorAll("#g-windows .gsub:not([hidden])")].map(x => x.dataset.sub).join());
+    check("תתי-תחומים: כניסה ישירה עם ?sub= פותחת את תת-התחום", s === "wfixed", s);
+    await p.evaluate(() => document.querySelector('.chip[data-cat="doors"]').click()); await sleep(200); await p.evaluate(() => document.querySelector('.chip[data-cat="windows"]').click()); await sleep(200);
+    s = await p.evaluate(() => ({ n: document.querySelectorAll("#g-windows .gsub:not([hidden])").length, q: location.search }));
+    check("תתי-תחומים: חזרה לתחום מציגה שוב את 'הכול'", s.n === SUBS.windows.length && !/sub=/.test(s.q), s); await p.browserContext().close();
+    p = await open("index.html?view=works&cat=pelec&pic=2", 390, 844); await sleep(900);
+    s = await p.evaluate(() => ({ vis: [...document.querySelectorAll("#wv .gcat:not([hidden])")].map(x => x.dataset.g).join(), sub: [...document.querySelectorAll("#g-pergolas .gsub:not([hidden])")].map(x => x.dataset.sub).join(), open: document.getElementById("lb").open, src: document.getElementById("lb-img").getAttribute("src"), vids: document.querySelectorAll("#g-pelec video").length, muted: [...document.querySelectorAll("#g-pelec video source")].map(x => x.getAttribute("src")).join(), wa: decodeURIComponent(document.getElementById("lb-wa").getAttribute("href")) }));
+    check("קישור ישיר לתמונה בתת-תחום פותח את התחום, את תת-התחום ואת התמונה; שלושת סרטוני הפרגולה בדף", s.vis === "pergolas" && s.sub === "pelec" && s.open && /pelec-002\.webp$/.test(s.src) && s.vids === 3 && /cat=pelec&pic=2$/.test(s.wa) && /פרגולה חשמלית, תמונה 2\n/.test(s.wa), s);
+    await p.browserContext().close();
+    p = await open("index.html?view=works&cat=showers&img=12", 390, 844); await sleep(900);
+    s = await p.evaluate(() => ({ open: document.getElementById("lb").open, vis: [...document.querySelectorAll("#wv .gcat:not([hidden])")].map(x => x.dataset.g).join() }));
+    check("קישור ישן (img=, לפני סידור הגלריה מחדש): נפתח התחום בלי תמונה שגויה", !s.open && s.vis === "showers", s); await p.browserContext().close();
+    p = await open("index.html?view=works&cat=belgian&img=3", 390, 844); await sleep(700);
+    s = await p.evaluate(() => ({ open: document.getElementById("lb").open, vis: [...document.querySelectorAll("#wv .gcat:not([hidden])")].map(x => x.dataset.g).join() }));
+    check("קישור ישן לתחום שכבר לא קיים: נפתחת הגלריה בתחום הראשון", !s.open && s.vis === cats[0], s); await p.browserContext().close();
     p = await open("works.html?cat=nonsense", 800, 700); s = await p.evaluate(() => [...document.querySelectorAll(".gcat:not([hidden])")].map(x => x.dataset.g).join());
     check("עבודות: תחום לא מוכר בכתובת מציג את התחום הראשון", s === cats[0], s); await p.browserContext().close();
     p = await open("index.html?lang=fr", 1440, 900);
     s = await p.evaluate(() => ({ href: document.querySelector(".more").getAttribute("href"), n: document.querySelectorAll(".more").length, txt: document.querySelector(".more").textContent }));
     check("בית fr: קישור 'כל התמונות' לכל תחום, שומר על השפה ועל התחום", s.href === "works.html?cat=" + cats[0] + "&lang=fr" && s.n === cats.length && /^Toutes les photos: Fenêtres \(\d+\)$/.test(s.txt), s);
     await p.click("#fsb"); await sleep(700);
-    await p.evaluate(() => document.querySelectorAll(".more")[6].scrollIntoView({ block: "center", behavior: "instant" })); await sleep(300);
-    await p.evaluate(() => document.querySelectorAll(".more")[6].click()); await sleep(700);
+    await p.evaluate(() => document.querySelectorAll(".more")[5].scrollIntoView({ block: "center", behavior: "instant" })); await sleep(300);
+    await p.evaluate(() => document.querySelectorAll(".more")[5].click()); await sleep(700);
     const vs = () => p.evaluate(() => ({ path: location.pathname, q: location.search, fs: !!document.fullscreenElement, home: !document.getElementById("main").hidden, wv: !document.getElementById("wv").hidden, vis: [...document.querySelectorAll("#wv .gcat:not([hidden])")].map(x => x.dataset.g).join(), h1: document.querySelector("#wv h1").textContent, title: document.title, y: scrollY, lang: document.documentElement.lang }));
     s = await vs();
     check("בית fr: 'כל התמונות' מציג את התחום בתוך אותו עמוד, מתחילת הדף, ונשאר במסך מלא", /\/$/.test(s.path) && /view=works/.test(s.q) && /cat=showers/.test(s.q) && /lang=fr/.test(s.q) && s.fs && !s.home && s.wv && s.vis === "showers" && s.h1 === "Nos réalisations" && s.title === "Nos réalisations | Alum Elbaz" && s.y === 0 && s.lang === "fr", s);
@@ -293,16 +327,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   s = await p.evaluate(() => getComputedStyle(document.getElementById("fsb")).display);
   check("מסך מלא: הכפתור מוסתר כשתפריט הטלפון פתוח", s === "none", s); await p.browserContext().close();
   // ----- כפתור "מתעניין" וקישור ישיר לתמונה -----
-  p = await open("index.html?view=works&cat=showers&img=12", 390, 844); await sleep(900);
+  p = await open("index.html?view=works&cat=showers&pic=12", 390, 844); await sleep(900);
   s = await p.evaluate(() => { const a = document.getElementById("lb-wa"), r = a.getBoundingClientRect(), im = document.getElementById("lb-img").getBoundingClientRect(); return { open: document.getElementById("lb").open, src: document.getElementById("lb-img").getAttribute("src"), href: a.getAttribute("href"), txt: decodeURIComponent(a.getAttribute("href").split("?text=")[1] || ""), rel: a.rel, inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && r.height >= 44, clear: im.bottom <= r.top + 1 }; });
-  check("קישור ישיר ?cat=showers&img=12 פותח את התמונה מוגדלת", s.open && /showers-012\.webp$/.test(s.src), s);
-  check("כפתור 'מתעניין': הודעת WhatsApp עם התחום, מספר התמונה וקישור אליה, בתוך המסך ומתחת לתמונה", /^https:\/\/wa\.me\/972543547192\?text=/.test(s.href) && s.txt.split("\n").length === 3 && /מקלחונים, תמונה 12$/.test(s.txt.split("\n")[1]) && s.txt.split("\n")[2] === "https://alum-elbaz.co.il/?view=works&cat=showers&img=12" && /noopener/.test(s.rel) && s.inView && s.clear, s);
+  check("קישור ישיר ?cat=showers&pic=12 פותח את התמונה מוגדלת", s.open && /showers-012\.webp$/.test(s.src), s);
+  check("כפתור 'מתעניין': הודעת WhatsApp עם התחום, מספר התמונה וקישור אליה, בתוך המסך ומתחת לתמונה", /^https:\/\/wa\.me\/972543547192\?text=/.test(s.href) && s.txt.split("\n").length === 3 && /מקלחונים, תמונה 12$/.test(s.txt.split("\n")[1]) && s.txt.split("\n")[2] === "https://alum-elbaz.co.il/?view=works&cat=showers&pic=12" && /noopener/.test(s.rel) && s.inView && s.clear, s);
   await p.keyboard.press("ArrowLeft"); await sleep(500);
   s = await p.evaluate(() => decodeURIComponent(document.getElementById("lb-wa").getAttribute("href")));
-  check("כפתור 'מתעניין': הקישור מתעדכן כשמדפדפים לתמונה הבאה", /img=13$/.test(s) && /תמונה 13\n/.test(s), s);
+  check("כפתור 'מתעניין': הקישור מתעדכן כשמדפדפים לתמונה הבאה", /pic=13$/.test(s) && /תמונה 13\n/.test(s), s);
   await axe(p, "תמונה מוגדלת עם כפתור מתעניין");
   await p.browserContext().close();
-  p = await open("index.html?view=works&cat=showers&img=9999", 800, 700); await sleep(600);
+  p = await open("index.html?view=works&cat=showers&pic=9999", 800, 700); await sleep(600);
   check("קישור ישיר למספר תמונה שלא קיים: לא נפתח כלום ואין שגיאה", await p.evaluate(() => !document.getElementById("lb").open && !document.getElementById("wv").hidden));
   await p.browserContext().close();
   // ----- לוגו -----
@@ -326,7 +360,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await new Promise(r => setTimeout(r, 300));
     return { got, url, filt, blocked, tag: document.querySelectorAll("script[data-goatcounter]").length };
   });
-  check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-screens-\d+$/.test(s.got[13]), s.got);
+  check("מדידה: כל לחיצה חשובה נרשמת בשם הנכון", s.got.length === 14 && s.got.slice(0, 10).join(",") === "wa-hero,tel-contact,mail,ig-contact,ig-float,easy,lang-fr,nav-services,cat-windows,cat-showers" && /^photo-showers-\d+$/.test(s.got[10]) && /^photo-showers-\d+$/.test(s.got[11]) && s.got[10] !== s.got[11] && s.got[12] === s.got[11].replace("photo-", "wa-photo-") && /^video-[a-z]+-\d+$/.test(s.got[13]), s.got);
   check("מדידה: נשלחת רק לכתובת של GoatCounter, לא נספרת בסביבת הבדיקה, ושליחה לאתר אחר נחסמת", s.tag === 1 && /^https:\/\/[a-z0-9-]+\.goatcounter\.com\/count\?p=x&/.test(s.url) && /&e=true&/.test(s.url) && s.filt === "localhost" && s.blocked >= 1, s);
   await p.browserContext().close();
   // ----- עמוד מעקב ההזמנה (הכניסה עצמה נבדקת מול אמולטור, בבדיקות הפרטיות) -----
@@ -430,13 +464,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const [lang, w] of [["he", 390], ["en", 320], ["fr", 1440]]) {
       const hp = await open("works.html?cat=handles&lang=" + lang, w, 800);
       const hs = await hp.evaluate(() => { const sec = document.getElementById("g-handles"), cards = [...sec.querySelectorAll(".hcard")];
-        return { vis: !sec.hidden, fams: sec.querySelectorAll(".hfam").length, cards: cards.length, over: document.documentElement.scrollWidth > innerWidth + 1,
+        return { vis: !sec.hidden, fams: sec.querySelectorAll(".hfam").length, work: sec.querySelectorAll("#g-hwork .zoom img").length, workLast: !!sec.lastElementChild && sec.lastElementChild.id === "g-hwork", cards: cards.length, over: document.documentElement.scrollWidth > innerWidth + 1,
           bad: cards.filter(c => !c.querySelector(".zoom img") || !c.querySelector("h4").textContent.trim() || c.querySelectorAll("p span").length < 2).length,
           names: new Set(cards.map(c => c.querySelector("h4").textContent.trim())).size,
           heb: document.documentElement.lang === "he" ? 0 : [...sec.querySelectorAll("h2,h3,h4,p,span")].filter(e => /[א-ת]/.test(e.textContent)).length,
           old: [...document.querySelectorAll("img")].filter(i => /handles-\d+/.test(i.getAttribute("src")) && !i.closest(".hcard") && !i.closest(".cat")).length }; });
+      check("ידיות " + lang + ": תמונות הידיות מעבודות מוצגות בסוף המדור, אחרי הקטלוג", hs.work === 4 && hs.workLast, hs);
       check("ידיות " + lang + " " + w + ": " + H.length + " סדרות, " + nH + " ידיות, לכל אחת שם וגוונים, בלי עברית בתרגום ובלי גלילה לרוחב",
-        hs.vis && hs.fams === H.length && hs.cards === nH && hs.names === nH && hs.bad === 0 && hs.heb === 0 && !hs.over && hs.old === 0, hs);
+        hs.vis && hs.fams === H.length + 1 && hs.cards === nH && hs.names === nH && hs.bad === 0 && hs.heb === 0 && !hs.over && hs.old === 0, hs);
       await hp.close(); } }
   check("אין שגיאות בדפדפן ואין קבצים חסרים", real.length === 0, real.slice(0, 5));
   console.log(out.join("\n")); console.log("\n" + (out.length - failed) + "/" + out.length + " passed");

@@ -29,7 +29,7 @@
       "facts.3t": "Complex problems solved", "facts.3p": "Unusual openings, renovations and fixing work that went wrong.",
       "facts.4t": "Fast turnaround", "facts.4p": "From order to installation, among the fastest lead times in Israel.",
       "gal.h2": "Our work.", "gal.lead": "A selection of projects we designed, manufactured and installed, by category.",
-      "h.col": "Finishes", "h.lead": "Klil handles by series. The finishes each handle comes in are listed under it.", "hf.bau": "Bauhaus", "hf.fine": "FINE", "hf.art": "Belgian Art", "hf.bold": "BOLD", "hf.belgi": "Belgian", "hf.basic": "BASIC", "hn.art01": "Art 01", "hn.duchifat": "Duchifat", "hn.dror": "Dror", "hn.chochit": "Chochit", "hn.nachlieli": "Nachlieli", "hn.efroni": "Efroni", "hn.pashosh": "Pashosh", "hn.tsufit": "Tsufit", "hn.snunit": "Snunit", "hn.zamir": "Zamir", "hc.black": "black", "hc.white": "white", "hc.chrome": "chrome", "hc.bchrome": "brushed chrome", "hc.silver": "silver", "hc.natural": "natural", "hc.bronze": "bronze", "hc.raw": "raw, for painting", "hc.ral1013": "RAL 1013", "hc.mf": "MF", "hc.abrass": "antique brass", "hc.rbrass": "rusted brass", "hc.mbrass": "matte brass", "hc.asilver": "antique silver", "hc.chr2": "chrome with brushed chrome", "hc.bchrblack": "brushed chrome with black", "g.windows": "Windows", "g.vitrines": "Sliding glass walls", "g.belgian": "Steel-look", "g.doors": "Doors", "g.shutters": "Shutters", "g.closures": "Winter and patio enclosures", "g.showers": "Shower enclosures", "g.pergolas": "Pergolas", "g.fences": "Fences and gates", "g.office": "Office doors and partitions", "g.cladding": "Aluminum cladding", "g.screens": "Pleated insect screens", "g.handles": "Handles", "g.more": "All photos", "g.vid": "Video",
+      "h.col": "Finishes", "h.lead": "Klil handles by series. The finishes each handle comes in are listed under it.", "hf.bau": "Bauhaus", "hf.fine": "FINE", "hf.art": "Belgian Art", "hf.bold": "BOLD", "hf.belgi": "Belgian", "hf.basic": "BASIC", "hn.art01": "Art 01", "hn.duchifat": "Duchifat", "hn.dror": "Dror", "hn.chochit": "Chochit", "hn.nachlieli": "Nachlieli", "hn.efroni": "Efroni", "hn.pashosh": "Pashosh", "hn.tsufit": "Tsufit", "hn.snunit": "Snunit", "hn.zamir": "Zamir", "hc.black": "black", "hc.white": "white", "hc.chrome": "chrome", "hc.bchrome": "brushed chrome", "hc.silver": "silver", "hc.natural": "natural", "hc.bronze": "bronze", "hc.raw": "raw, for painting", "hc.ral1013": "RAL 1013", "hc.mf": "MF", "hc.abrass": "antique brass", "hc.rbrass": "rusted brass", "hc.mbrass": "matte brass", "hc.asilver": "antique silver", "hc.chr2": "chrome with brushed chrome", "hc.bchrblack": "brushed chrome with black", "g.windows": "Windows", "g.wslide": "Sliding windows", "g.wslidefix": "Sliding windows with a fixed pane", "g.wopenfix": "Casement windows with a fixed pane", "g.wtilt": "Tilt and tilt-and-turn", "g.wfixed": "Fixed windows", "g.wopen": "Casement windows", "g.vitrines": "Sliding glass walls", "g.doors": "Doors", "g.dmain": "Doors", "g.dopenfix": "Hinged doors with a fixed pane", "g.dinst": "Doors for institutions", "g.dslide": "Sliding doors", "g.shutters": "Shutters", "g.closures": "Winter enclosures", "g.showers": "Shower enclosures", "g.pergolas": "Pergolas", "g.palu": "Aluminum pergolas", "g.pelec": "Motorized pergolas", "g.fences": "Gates and fences", "g.office": "Interior partitions", "g.cladding": "Click-on aluminum cladding", "g.screens": "Pleated insect screens", "g.projects": "Project photos", "g.handles": "Handles", "g.hwork": "Handles", "h.work": "Handles in our projects", "g.all": "All", "wk.subs": "Types", "g.more": "All photos", "g.vid": "Video",
       "wk.title": "Our work | Alum Elbaz", "wk.h1": "Our work", "wk.lead": "All our photos, by category. Select a photo to enlarge it.", "wk.cats": "Categories",
       "proc.h2": "From measurement to the finished home.",
       "proc.1t": "On-site measurement", "proc.1p": "We come to you, measure every opening and learn what matters to you.",
@@ -149,7 +149,7 @@
       "facts.3t": "Solutions aux cas complexes", "facts.3p": "Ouvertures hors standard, rénovations et reprise de travaux mal réalisés.",
       "facts.4t": "Livraison rapide", "facts.4p": "De la commande à la pose, des délais parmi les plus courts d'Israël.",
       "gal.h2": "Nos réalisations.", "gal.lead": "Une sélection de projets que nous avons conçus, fabriqués et posés, par catégorie.",
-      "h.col": "Finitions", "h.lead": "Poignées Klil par série. Les finitions disponibles sont indiquées sous chaque poignée.", "hf.bau": "Bauhaus", "hf.fine": "FINE", "hf.art": "Art belge", "hf.bold": "BOLD", "hf.belgi": "Belge", "hf.basic": "BASIC", "hn.art01": "Art 01", "hn.duchifat": "Duchifat", "hn.dror": "Dror", "hn.chochit": "Chochit", "hn.nachlieli": "Nachlieli", "hn.efroni": "Efroni", "hn.pashosh": "Pashosh", "hn.tsufit": "Tsufit", "hn.snunit": "Snunit", "hn.zamir": "Zamir", "hc.black": "noir", "hc.white": "blanc", "hc.chrome": "chrome", "hc.bchrome": "chrome brossé", "hc.silver": "argent", "hc.natural": "naturel", "hc.bronze": "bronze", "hc.raw": "brut, à peindre", "hc.ral1013": "RAL 1013", "hc.mf": "MF", "hc.abrass": "laiton antique", "hc.rbrass": "laiton rouillé", "hc.mbrass": "laiton mat", "hc.asilver": "argent antique", "hc.chr2": "chrome et chrome brossé", "hc.bchrblack": "chrome brossé et noir", "g.windows": "Fenêtres", "g.vitrines": "Baies vitrées coulissantes", "g.belgian": "Style atelier", "g.doors": "Portes", "g.shutters": "Volets", "g.closures": "Fermetures de terrasse et vérandas", "g.showers": "Parois de douche", "g.pergolas": "Pergolas", "g.fences": "Clôtures et portails", "g.office": "Portes et cloisons de bureau", "g.cladding": "Bardage aluminium", "g.screens": "Moustiquaires plissées", "g.handles": "Poignées", "g.more": "Toutes les photos", "g.vid": "Vidéo",
+      "h.col": "Finitions", "h.lead": "Poignées Klil par série. Les finitions disponibles sont indiquées sous chaque poignée.", "hf.bau": "Bauhaus", "hf.fine": "FINE", "hf.art": "Art belge", "hf.bold": "BOLD", "hf.belgi": "Belge", "hf.basic": "BASIC", "hn.art01": "Art 01", "hn.duchifat": "Duchifat", "hn.dror": "Dror", "hn.chochit": "Chochit", "hn.nachlieli": "Nachlieli", "hn.efroni": "Efroni", "hn.pashosh": "Pashosh", "hn.tsufit": "Tsufit", "hn.snunit": "Snunit", "hn.zamir": "Zamir", "hc.black": "noir", "hc.white": "blanc", "hc.chrome": "chrome", "hc.bchrome": "chrome brossé", "hc.silver": "argent", "hc.natural": "naturel", "hc.bronze": "bronze", "hc.raw": "brut, à peindre", "hc.ral1013": "RAL 1013", "hc.mf": "MF", "hc.abrass": "laiton antique", "hc.rbrass": "laiton rouillé", "hc.mbrass": "laiton mat", "hc.asilver": "argent antique", "hc.chr2": "chrome et chrome brossé", "hc.bchrblack": "chrome brossé et noir", "g.windows": "Fenêtres", "g.wslide": "Fenêtres coulissantes", "g.wslidefix": "Fenêtres coulissantes avec fixe", "g.wopenfix": "Fenêtres ouvrantes avec fixe", "g.wtilt": "Soufflet et oscillo-battant", "g.wfixed": "Fenêtres fixes", "g.wopen": "Fenêtres ouvrantes", "g.vitrines": "Baies vitrées coulissantes", "g.doors": "Portes", "g.dmain": "Portes", "g.dopenfix": "Portes battantes avec fixe", "g.dinst": "Portes pour établissements", "g.dslide": "Portes coulissantes", "g.shutters": "Volets", "g.closures": "Fermetures d'hiver", "g.showers": "Parois de douche", "g.pergolas": "Pergolas", "g.palu": "Pergolas en aluminium", "g.pelec": "Pergolas motorisées", "g.fences": "Portails et clôtures", "g.office": "Cloisons intérieures", "g.cladding": "Bardage aluminium à clipser", "g.screens": "Moustiquaires plissées", "g.projects": "Photos de projets", "g.handles": "Poignées", "g.hwork": "Poignées", "h.work": "Poignées sur nos réalisations", "g.all": "Tout", "wk.subs": "Types", "g.more": "Toutes les photos", "g.vid": "Vidéo",
       "wk.title": "Nos réalisations | Alum Elbaz", "wk.h1": "Nos réalisations", "wk.lead": "Toutes les photos, par catégorie. Cliquez sur une photo pour l'agrandir.", "wk.cats": "Catégories",
       "proc.h2": "De la prise de mesures à la maison terminée.",
       "proc.1t": "Prise de mesures sur place", "proc.1p": "Nous venons chez vous, mesurons chaque ouverture et cernons vos priorités.",
@@ -401,7 +401,7 @@
     document.title = dict && dict[tk] ? dict[tk] : orig.title;
     if (push) { try {
       var q = new URLSearchParams(location.search);
-      if (works) { q.set("view", "works"); if (cat) q.set("cat", cat); else q.delete("cat"); } else { q.delete("view"); q.delete("cat"); }
+      q.delete("sub"); q.delete("pic"); q.delete("img"); if (works) { q.set("view", "works"); if (cat) q.set("cat", cat); else q.delete("cat"); } else { q.delete("view"); q.delete("cat"); }
       var s = q.toString(); history.pushState(null, "", location.pathname + (s ? "?" + s : ""));
     } catch (e) {} }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -421,16 +421,26 @@
   (function () {
     var chips = document.querySelectorAll(".chip[data-cat]"), secs = document.querySelectorAll(".gcat");   /* רק כפתורי התחומים; גם בעמוד ההדמיה יש כפתורים במראה הזה */
     if (!chips.length || !secs.length) return;
-    function show(c, push) {
-      var ok = false; Array.prototype.forEach.call(secs, function (s) { if (s.getAttribute("data-g") === c) ok = true; });
+    /* c: תחום, או תת-תחום (ואז נפתח התחום שלו כשרק הוא מוצג). sub: תת-תחום; בלי ערך, בטעינה מהכתובת נקרא ?sub= */
+    function show(c, push, sub) {
+      var el = c && /^[a-z]+$/.test(c) ? document.getElementById("g-" + c) : null;
+      if (el && !el.classList.contains("gcat")) { var par = el.closest(".gcat"); sub = el.getAttribute("data-sub") || ""; c = par ? par.getAttribute("data-g") : null; }
+      var ok = false, cur = null; Array.prototype.forEach.call(secs, function (s) { if (s.getAttribute("data-g") === c) ok = true; });
       if (!ok) c = secs[0].getAttribute("data-g");
-      Array.prototype.forEach.call(secs, function (s) { s.hidden = s.getAttribute("data-g") !== c; });
+      if (sub === undefined && !push) { try { sub = new URLSearchParams(location.search).get("sub"); } catch (e) {} }
+      Array.prototype.forEach.call(secs, function (s) { var on = s.getAttribute("data-g") === c; s.hidden = !on; if (on) cur = s; });
+      var blocks = cur.querySelectorAll(".gsub"), has = false;
+      Array.prototype.forEach.call(blocks, function (x) { if (x.getAttribute("data-sub") === sub) has = true; });
+      if (!has) sub = "";
+      Array.prototype.forEach.call(blocks, function (x) { x.hidden = !!sub && x.getAttribute("data-sub") !== sub; });
+      Array.prototype.forEach.call(cur.querySelectorAll(".chip.sub"), function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-sub") === sub)); });
       Array.prototype.forEach.call(chips, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === c)); });
-      if (push) { try { var q = new URLSearchParams(location.search); q.set("cat", c); history.replaceState(null, "", location.pathname + "?" + q.toString()); } catch (e) {} }
+      if (push) { try { var q = new URLSearchParams(location.search); q.set("cat", c); if (sub) q.set("sub", sub); else q.delete("sub"); q.delete("pic"); q.delete("img"); history.replaceState(null, "", location.pathname + "?" + q.toString()); } catch (e) {} }
     }
     var first = null; try { first = new URLSearchParams(location.search).get("cat"); } catch (e) {}
     show(first, false); showCat = show;
-    Array.prototype.forEach.call(chips, function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-cat"), true); }); });
+    Array.prototype.forEach.call(chips, function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-cat"), true, ""); }); });
+    Array.prototype.forEach.call(document.querySelectorAll(".chip.sub"), function (b) { b.addEventListener("click", function () { show(b.closest(".gcat").getAttribute("data-g"), true, b.getAttribute("data-sub")); }); });
   })();
 
   if (wv) { try { if (new URLSearchParams(location.search).get("view") === "works") viewFromUrl(); } catch (e) {} }
@@ -449,8 +459,8 @@
       /* כפתור "מתעניין": הודעת WhatsApp מוכנה עם שם התחום, מספר התמונה וקישור שפותח אותה באתר */
       if (wa) {
         var m = /([a-z]+)-0*(\d+)\.webp$/.exec(big || ""), dict = T[AE.lang] || {}, NL = String.fromCharCode(10);
-        var txt = (dict["lb.msg"] || "שלום, ראיתי באתר שלכם את העבודה הזאת ואני מתעניין במשהו דומה:") + NL + cap.textContent + ", " + (dict["lb.pic"] || "תמונה") + " " + (cur + 1)
-          + (m ? NL + "https://alum-elbaz.co.il/?view=works&cat=" + m[1] + "&img=" + m[2] : "");
+        var txt = (dict["lb.msg"] || "שלום, ראיתי באתר שלכם את העבודה הזאת ואני מתעניין במשהו דומה:") + NL + cap.textContent + ", " + (dict["lb.pic"] || "תמונה") + " " + (m ? m[2] : cur + 1)
+          + (m ? NL + "https://alum-elbaz.co.il/?view=works&cat=" + m[1] + "&pic=" + m[2] : "");
         wa.setAttribute("href", "https://wa.me/972543547192?text=" + encodeURIComponent(txt));
       }
     }
@@ -458,7 +468,7 @@
     im.addEventListener("load", function () { im.classList.remove("sw"); });
     im.addEventListener("error", function () { im.classList.remove("sw"); });
     Array.prototype.forEach.call(all, function (z) { z.addEventListener("click", function () {
-      var g = z.closest("[data-g]"), i = -1; zs = g ? g.querySelectorAll(".zoom") : all;
+      var g = z.closest("[data-g]"), i = -1; zs = g ? g.querySelectorAll(".gsub:not([hidden]) .zoom, .hgrid .zoom, #g-hwork .zoom, :scope > .ggrid .zoom, :scope .pair .zoom") : all;
       /* תמונה מעמוד הבית: מדפדפים בכל התמונות של אותו תחום, לא בין התחומים */
       if (g && g.getAttribute("data-g") === "home") {
         var key = (z.firstElementChild.getAttribute("data-i18n-alt") || "").replace("g.", ""), full = z.firstElementChild.getAttribute("data-full");
@@ -483,12 +493,12 @@
       if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 45) step((dx > 0) === (d.dir === "rtl") ? 1 : -1);
     }, { passive: true });
-    /* קישור ישיר לתמונה מסוימת: ?cat=showers&img=12 פותח אותה מוגדלת */
+    /* קישור ישיר לתמונה מסוימת: ?cat=showers&pic=12 פותח אותה מוגדלת. הפרמטר הישן img (לפני סידור הגלריה מחדש, 12/2026) לא נקרא: המספרים השתנו, ולכן קישור ישן פותח רק את התחום */
     try {
-      var q = new URLSearchParams(location.search), qc = q.get("cat"), qi = parseInt(q.get("img"), 10);
+      var q = new URLSearchParams(location.search), qc = q.get("cat"), qi = parseInt(q.get("pic"), 10);
       if (qc && /^[a-z]+$/.test(qc) && qi > 0) {
         var sec = document.getElementById("g-" + qc), want = new RegExp("/" + qc + "-0*" + qi + "[.]webp$");
-        if (sec && !sec.hidden && sec.offsetParent !== null) Array.prototype.some.call(sec.querySelectorAll(".zoom"), function (z) {
+        if (sec && sec.offsetParent !== null) Array.prototype.some.call(sec.querySelectorAll(".zoom"), function (z) {
           if (!want.test(z.firstElementChild.getAttribute("data-full") || "")) return false; z.click(); return true; });
       }
     } catch (e) {}
@@ -552,7 +562,7 @@
     else if (h.indexOf("https://www.instagram.com/") === 0) hit("ig-" + zone(t));
     else if (h.indexOf("https://easy.co.il/") === 0) hit("easy");
     else if (t.hasAttribute("data-lang")) hit("lang-" + t.getAttribute("data-lang"));
-    else if (t.classList.contains("chip")) hit("cat-" + t.getAttribute("data-cat"));
+    else if (t.classList.contains("chip") && (t.getAttribute("data-cat") || t.getAttribute("data-sub"))) hit("cat-" + (t.getAttribute("data-cat") || t.getAttribute("data-sub")));
     else if (t.classList.contains("more")) { m = /[?&]cat=([a-z]+)/.exec(h); hit("cat-" + (m ? m[1] : "all")); }
     else if (t.classList.contains("acc") && t.classList.contains("fab")) hit("acc-menu");
     else if (t.id === "fsb") hit("fullscreen");

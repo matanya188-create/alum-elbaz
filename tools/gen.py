@@ -138,22 +138,41 @@ tiles = "\n".join(
     '      <li class="tile rv"{i}>{img}<div><h3 data-i18n="{k}t">{t}</h3><p data-i18n="{k}p">{p}</p></div></li>'.format(
         i=(' data-i="%d"' % i) if i else "", img=pic(n, sizes="(min-width:860px) 60vw, 100vw"), k=k, t=t, p=p)
     for i, (n, k, t, p) in enumerate(SVC))
-GAL = json.load(open(os.path.join(ROOT, "tools", "gallery.json")))
-CATS = [("windows", "חלונות"), ("vitrines", "ויטרינות"), ("belgian", "פרופיל"), ("doors", "דלתות"), ("shutters", "תריסים"),
-        ("closures", "סגירות חורף ומרפסות"), ("showers", "מקלחונים"), ("pergolas", "פרגולות"), ("fences", "גדרות ושערים"),
-        ("office", "דלתות ומחיצות למשרדים"), ("cladding", "חיפוי אלומיניום"), ("screens", "רשתות פליסה"), ("handles", "ידיות")]
-# הידיות: לא תמונות עבודות אלא קטלוג, לפי משפחות, עם שם וגוונים (tools/handles.py)
+_G = json.load(io.open(os.path.join(ROOT, "tools", "gallery.json"), encoding="utf-8"))
+GAL = _G["items"]   # מפתח של תחום או תת-תחום -> התמונות שלו
+SUBS = {k: subs for k, _, subs in _G["tree"] if subs}   # תחום -> [(מפתח, שם)] של תתי-התחומים, לפי התיקיות של מתניה (tools/gallery.py)
+CATS = [(k, n) for k, n, _ in _G["tree"]] + [("handles", "ידיות")]
+# הידיות: לא תמונות עבודות אלא קטלוג, לפי משפחות, עם שם וגוונים (tools/handles.py). בסוף המדור: תמונות ידיות מעבודות (hwork)
 HND = json.load(io.open(os.path.join(ROOT, "tools", "handles.json"), encoding="utf-8"))
 GAL["handles"] = [it for f in HND for it in f["items"]]
 HPICK = [next(it for it in GAL["handles"] if it["name"] == n) for n in ("BAU 05", "דרור")]   # שתי התמונות בעמוד הבית
-CATS = [(c, n) for c, n in CATS if GAL.get(c)]
-# סרטונים שמוצגים בסוף התחום בעמוד העבודות. v01 בלי קול; v02 עם קול, אחרי חיתוך הפנייה בשם ללקוח בתחילתו (1.22 שניות)
-VID = json.load(open(os.path.join(ROOT, "tools", "gallery_videos.json")))
+# סרטונים שמוצגים בסוף התחום בעמוד העבודות. בלי קול, חוץ מ-screens-v02 (עם קול, אחרי חיתוך הפנייה בשם ללקוח בתחילתו, 1.22 שניות)
+VID = json.load(io.open(os.path.join(ROOT, "tools", "gallery_videos.json"), encoding="utf-8"))
+
+
+def leaves(c):
+    """התמונות של תחום כזוגות (מפתח הקובץ, שם, פריט); בתחום עם תתי-תחומים: של כולם, לפי הסדר."""
+    if c in SUBS: return [(sk, sn, it) for sk, sn in SUBS[c] for it in GAL[sk]]
+    return [(c, dict(CATS)[c], it) for it in GAL[c]]
+
+
+def total(c):
+    return len(leaves(c)) + (len(GAL["hwork"]) if c == "handles" else 0)
+
+
+def pair(c):
+    """שתי התמונות של התחום בעמוד הבית: המסומנות כמובילות, ואם אין - הראשונות."""
+    if c == "handles": return [("handles", "ידיות", it) for it in HPICK]
+    L = leaves(c); lead = [x for x in L if x[2].get("lead")]
+    return (lead + [x for x in L if not x[2].get("lead")])[:2]
+
+
+CATS = [(c, n) for c, n in CATS if total(c)]
 
 
 def gvids(c):
     return "".join('\n      <li class="vid"><video controls playsinline preload="none" poster="assets/g/{c}-v{n:02d}.webp" width="{w}" height="{h}" aria-label="סרטון" data-i18n-label="g.vid">'
-                   '<source src="assets/g/{c}-v{n:02d}.mp4" type="video/mp4"></video></li>'.format(c=c, **v) for v in VID.get(c, []))
+                   '<source src="assets/g/{c}-v{n:02d}.mp4" type="video/mp4"></video></li>'.format(c=c, n=v["n"], w=v["w"], h=v["h"]) for v in VID.get(c, []))
 
 
 def gimg(c, name, it, sizes):
@@ -163,14 +182,14 @@ def gimg(c, name, it, sizes):
             ).format(alt=alt, f=f, s=sizes, w=it["tw"], h=it["th"], c=c, n=it["n"])
 
 
+HSZ = "(min-width:860px) 16vw, 46vw"
 gal = "\n".join(
-    ('      <li class="cat rv"><h3 data-i18n="g.{c}">{t}</h3><div class="pair">{a}{b}</div>'
+    ('      <li class="cat rv"><h3 data-i18n="g.{c}">{t}</h3><div class="pair">{a}</div>'
      '<a class="more" href="works.html?cat={c}" data-keep-lang><span data-i18n="g.more">לכל התמונות</span><span class="sr">: </span><span class="sr" data-i18n="g.{c}">{t}</span> <span dir="ltr">({n})</span></a></li>'
-     ).format(c=c, t=t_, n=len(GAL[c]), a=gimg(c, t_, (HPICK if c == "handles" else GAL[c])[0], "(min-width:860px) 16vw, 46vw"),
-              b=gimg(c, t_, (HPICK if c == "handles" else GAL[c])[1], "(min-width:860px) 16vw, 46vw") if len(GAL[c]) > 1 else "")
+     ).format(c=c, t=t_, n=total(c), a="".join(gimg(k, n_, it, HSZ) for k, n_, it in pair(c)))
     for c, t_ in CATS)
 
-chips = "\n".join('      <button type="button" class="chip" data-cat="{c}" aria-pressed="false"><span data-i18n="g.{c}">{t}</span> <span class="cnt" dir="ltr">{n}</span></button>'.format(c=c, t=t_, n=len(GAL[c])) for c, t_ in CATS)
+chips = "\n".join('      <button type="button" class="chip" data-cat="{c}" aria-pressed="false"><span data-i18n="g.{c}">{t}</span> <span class="cnt" dir="ltr">{n}</span></button>'.format(c=c, t=t_, n=total(c)) for c, t_ in CATS)
 GSZ = "(min-width:1200px) 230px, (min-width:860px) 24vw, (min-width:600px) 32vw, 48vw"
 
 
@@ -180,12 +199,23 @@ def hcard(it):
     return '      <li class="hcard">' + gimg("handles", "ידיות", it, GSZ) + name + '<p><span data-i18n="h.col">גוונים</span>: ' + cols + '</p></li>'
 
 
+def ggrid(c, t_):
+    return '<ul class="ggrid">\n{items}\n    </ul>'.format(items="\n".join("      <li>" + gimg(c, t_, it, GSZ) + "</li>" for it in GAL[c]) + gvids(c))
+
+
 def gsec(c, t_):
     head = '    <section class="gcat" id="g-{c}" data-g="{c}" aria-labelledby="gh-{c}"><h2 id="gh-{c}" data-i18n="g.{c}">{t}</h2>'.format(c=c, t=t_)
     if c == "handles":
         return head + '<p class="hlead" data-i18n="h.lead">ידיות קליל לפי סדרה. מתחת לכל ידית מופיעים הגוונים שבהם היא מגיעה.</p>\n' + "\n".join(
-            '    <h3 class="hfam" data-i18n="hf.{k}">{t}</h3><ul class="ggrid hgrid">\n{items}\n    </ul>'.format(k=f["k"], t=f["t"], items="\n".join(hcard(it) for it in f["items"])) for f in HND) + "</section>"
-    return head + '<ul class="ggrid">\n{items}\n    </ul></section>'.format(items="\n".join("      <li>" + gimg(c, t_, it, GSZ) + "</li>" for it in GAL[c]) + gvids(c))
+            '    <h3 class="hfam" data-i18n="hf.{k}">{t}</h3><ul class="ggrid hgrid">\n{items}\n    </ul>'.format(k=f["k"], t=f["t"], items="\n".join(hcard(it) for it in f["items"])) for f in HND) + (
+            '\n    <div id="g-hwork"><h3 class="hfam" data-i18n="h.work">ידיות בעבודות שלנו</h3>' + ggrid("hwork", "ידיות") + '</div>' if GAL.get("hwork") else "") + "</section>"
+    if c in SUBS:   # תחום עם תתי-תחומים: שורת כפתורים ("הכול" + כל תת-תחום), ומתחתיה כל תת-תחום בבלוק משלו
+        subs = [(sk, sn) for sk, sn in SUBS[c] if GAL.get(sk)]
+        bar = ('<div class="chips subchips" role="group" aria-label="סוגים" data-i18n-label="wk.subs">\n'
+               '      <button type="button" class="chip sub" data-sub="" aria-pressed="true"><span data-i18n="g.all">הכול</span> <span class="cnt" dir="ltr">{n}</span></button>\n{b}\n    </div>'
+               ).format(n=total(c), b="\n".join('      <button type="button" class="chip sub" data-sub="{k}" aria-pressed="false"><span data-i18n="g.{k}">{t}</span> <span class="cnt" dir="ltr">{n}</span></button>'.format(k=sk, t=sn, n=len(GAL[sk])) for sk, sn in subs))
+        return head + bar + "\n" + "\n".join('    <div class="gsub" id="g-{k}" data-sub="{k}"><h3 class="hfam" data-i18n="g.{k}">{t}</h3>{g}</div>'.format(k=sk, t=sn, g=ggrid(sk, sn)) for sk, sn in subs) + "</section>"
+    return head + ggrid(c, t_) + "</section>"
 
 
 gsecs = "\n".join(gsec(c, t_) for c, t_ in CATS)
@@ -280,7 +310,7 @@ MAIN = '''
 LB = '''<dialog class="lb" id="lb" aria-label="תצוגת תמונה" data-i18n-label="lb.label">
   <button type="button" class="lb-b lb-x" aria-label="סגירה" data-i18n-label="lb.close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button type="button" class="lb-b lb-prev" aria-label="התמונה הקודמת" data-i18n-label="lb.prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  <figure><img id="lb-img" src="assets/g/windows-001-t.webp" alt="" width="960" height="1200" loading="lazy"><figcaption><span id="lb-cap"></span><span id="lb-n" dir="ltr"></span></figcaption><a class="btn primary lb-wa" id="lb-wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.200-.100-1.500-.700-1.700-.800s-.400-.100-.600.100-.600.800-.800 1-.300.200-.500.100a6.700 6.700 0 0 1-3.300-2.900c-.200-.400.200-.400.600-1.200a.400.400 0 0 0 0-.400c-.100-.100-.600-1.400-.800-1.900s-.400-.400-.600-.400h-.500a1 1 0 0 0-.700.300 2.900 2.900 0 0 0-.900 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.700 2.300.800 3.100.600a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .200-1.200c-.100-.100-.300-.200-.500-.300Z"/></svg><span data-i18n="lb.ask">מתעניין? שלחו לנו את התמונה</span></a></figure>
+  <figure><img id="lb-img" src="assets/g/wslide-001-t.webp" alt="" width="960" height="1200" loading="lazy"><figcaption><span id="lb-cap"></span><span id="lb-n" dir="ltr"></span></figcaption><a class="btn primary lb-wa" id="lb-wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.300-.200-3 .800.800-2.900-.200-.300A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.200-.100-1.500-.700-1.700-.800s-.400-.100-.600.100-.600.800-.800 1-.300.200-.500.100a6.700 6.700 0 0 1-3.300-2.900c-.200-.400.200-.400.600-1.200a.400.400 0 0 0 0-.400c-.100-.100-.600-1.400-.800-1.900s-.400-.400-.600-.400h-.500a1 1 0 0 0-.700.300 2.900 2.900 0 0 0-.900 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.700 2.300.800 3.100.600a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .200-1.200c-.100-.100-.300-.200-.500-.300Z"/></svg><span data-i18n="lb.ask">מתעניין? שלחו לנו את התמונה</span></a></figure>
   <button type="button" class="lb-b lb-next" aria-label="התמונה הבאה" data-i18n-label="lb.next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 </dialog>
 '''
@@ -328,7 +358,7 @@ index = (HEAD.format(page="", title=T1, desc=D1, tk="", vcss=ver("styles.css"), 
          + LB + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
 acc = (HEAD.format(page="accessibility.html", title="הצהרת נגישות | אלום אלבז", desc="הצהרת הנגישות של אתר אלום אלבז בע״מ.", tk=' data-title-key="st.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
        + nav(False) + DOC + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
-works = (HEAD.format(page="works.html", title="העבודות שלנו | אלום אלבז", desc="כל תמונות העבודות של אלום אלבז בע״מ לפי תחום: חלונות, ויטרינות, פרופילים, דלתות, מקלחונים, פרגולות ועוד.", tk=' data-title-key="wk.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+works = (HEAD.format(page="works.html", title="העבודות שלנו | אלום אלבז", desc="כל תמונות העבודות של אלום אלבז בע״מ לפי תחום: חלונות, ויטרינות, דלתות, מקלחונים, פרגולות ועוד.", tk=' data-title-key="wk.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
          + nav(False) + WORKS.format(chips=chips, gsecs=gsecs) + LB + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
 io.open(os.path.join(ROOT, "works.html"), "w", encoding="utf-8", newline="\n").write(works)
 io.open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n").write(index)
