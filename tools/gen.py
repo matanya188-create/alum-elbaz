@@ -44,6 +44,7 @@ LINKS = '''      <li><a href="{h}#services" data-i18n="nav.what">מה אנחנו
       <li><a href="{h}#projects" data-i18n="nav.projects">פרויקטים</a></li>
       <li><a href="{h}#process" data-i18n="nav.process">התהליך</a></li>
       <li><a href="sim.html" data-keep-lang data-i18n="nav.sim">הדמיה</a></li>
+      <li><a href="colors.html" data-keep-lang data-i18n="nav.fan">גוונים</a></li>
       <li><a href="{h}#contact" data-i18n="nav.contact">צור קשר</a></li>
       <li><a class="me" href="track.html" data-keep-lang><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.500c1.600-3.500 4.500-5 8-5s6.400 1.500 8 5"/></svg><span class="me-a" data-i18n="nav.me">אזור אישי</span><span class="me-b" hidden><span data-i18n="nav.hi">שלום,</span> <bdi class="me-n"></bdi><span class="sr me-w" hidden data-i18n="nt.sr">, יש עדכון בהזמנה</span></span></a></li>
 '''
@@ -430,6 +431,45 @@ SIMP = '''
 simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | אלום אלבז", desc="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.", tk=' data-title-key="sim.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
            + nav(False) + SIMP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="sim.js?v=%s" defer></script>\n<script src="site.js' % ver("sim.js")))
 io.open(os.path.join(ROOT, "sim.html"), "w", encoding="utf-8", newline="\n").write(simpage)
+# ---- עמוד מניפת הגוונים ----
+FANP = '''
+<main id="main" class="simp fanp">
+  <div class="wrap">
+    <h1 data-i18n="fan.h1">מניפת הגוונים</h1>
+    <p class="lead" data-i18n="fan.lead">גווני קליל לפרופילי האלומיניום, לפי בתי הצבע של המניפה. לוחצים על גוון כדי לראות אותו מקרוב.</p>
+    <div class="chips" id="fan-h" role="group" aria-label="בתי הצבע" data-i18n-label="fan.houses">%(houses)s</div>
+    <div class="fan-grid">
+      <div class="fan-stage">
+        <canvas id="fan-cv" role="img" aria-label="מניפת גוונים תלת־ממדית" data-i18n-label="fan.cv" data-engine="ae3d.min.js?v=%(veng)s"></canvas>
+        <p class="sim-msg" id="fan-load" data-i18n="fan.load">טוען את המניפה…</p>
+        <p class="sim-msg" id="fan-no" hidden data-i18n="fan.no">המכשיר הזה לא מציג תלת־ממד. אפשר לבחור גוון מהרשימה שלמטה.</p>
+        <button type="button" class="chip fan-back" id="fan-back" hidden data-i18n="fan.back">חזרה למניפה</button>
+        <p class="sim-hint" id="fan-hint" data-i18n="fan.hint">לוחצים על פס כדי לראות את הגוון לבדו. גוררים לצדדים כדי לסובב את המניפה.</p>
+      </div>
+      <div class="fan-panel">
+        <h2 class="fan-ht" id="fan-ht"></h2>
+        <p class="fan-tip" id="fan-tip" data-i18n="fan.tip">בחרו גוון מהמניפה או מהרשימה.</p>
+        <div class="fan-info" id="fan-info" hidden aria-live="polite">
+          <span class="fan-chip" id="fan-chip"></span>
+          <div><p class="fan-name" id="fan-name"></p><p class="fan-meta"><bdi id="fan-code"></bdi> · <span id="fan-fin"></span></p></div>
+          <a class="btn primary" id="fan-sim" href="sim.html" data-keep-lang data-i18n="fan.sim">לראות את הגוון על חלון</a>
+          <a class="btn ghost" id="fan-wa" href="%(wa)s" target="_blank" rel="noopener noreferrer" data-i18n="fan.wa">לשאול על הגוון ב-WhatsApp</a>
+        </div>
+        <div class="fan-list" id="fan-list"></div>
+        <p class="sim-note fan-note"><span data-i18n="fan.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד ומשתנה בין מסכים!</span> <svg class="warn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.6v.1"/></svg></p>
+        <span hidden id="fan-t-fine" data-i18n="fan.fine">גימור FINE IRON, מטאלי עדין</span><span hidden id="fan-t-iron" data-i18n="fan.iron">גימור IRON, מחוספס</span><span hidden id="fan-t-mat" data-i18n="fan.mat">גימור מט</span><span hidden id="fan-t-cover" data-i18n="fan.cover">גווני קליל</span><span hidden id="fan-t-msg" data-i18n="fan.msg">שלום, ראיתי באתר שלכם את הגוון הזה ואשמח לקבל פרטים:</span>
+      </div>
+    </div>
+    <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
+  </div>
+</main>
+
+''' % dict(veng=ver("ae3d.min.js"), wa=WA,
+    houses="".join('<button type="button" class="chip" data-v="%s" aria-pressed="false"><span class="hn" data-i18n="fan.h.%s">%s</span></button>' % (k, k, t) for k, t in
+                   [("neutral", "הבית הניטרלי"), ("present", "הבית הנוכח"), ("smart", "הבית המתוחכם"), ("forest", "הבית בחורש"), ("free", "בית של חופש")]))
+fanpage = (HEAD.format(page="colors.html", title="מניפת הגוונים | אלום אלבז", desc="מניפת גווני קליל לחלונות ודלתות אלומיניום בתלת־ממד: בחרו בית צבע, פתחו את המניפה וראו כל גוון מקרוב.", tk=' data-title-key="fan.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+           + nav(False) + FANP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="colors.js?v=%s" defer></script>\n<script src="site.js' % ver("colors.js")))
+io.open(os.path.join(ROOT, "colors.html"), "w", encoding="utf-8", newline="\n").write(fanpage)
 # קבצים למנועי חיפוש
 TRACKP = '''
 <main id="main" class="trk">
@@ -487,7 +527,7 @@ io.open(os.path.join(ROOT, "track.html"), "w", encoding="utf-8", newline="\n").w
 SITE = "https://alum-elbaz.co.il/"
 def lastmod(f): return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(ROOT, f))).isoformat()
 sm = "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("sim.html", "sim.html"), ("accessibility.html", "accessibility.html")]]
+               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("sim.html", "sim.html"), ("colors.html", "colors.html"), ("accessibility.html", "accessibility.html")]]
                + ["</urlset>", ""])
 io.open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(sm)
 io.open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(["User-agent: *", "Allow: /", "", "Sitemap: " + SITE + "sitemap.xml", ""]))

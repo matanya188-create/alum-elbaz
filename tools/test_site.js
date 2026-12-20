@@ -421,6 +421,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.goto(BASE + "sim.html", { waitUntil: "networkidle2" }); await sleep(800);
     s = await p.evaluate(() => ({ no: !document.getElementById("sim-no").hidden, load: document.getElementById("sim-load").hidden, cv: document.getElementById("sim-cv").hidden, eng: typeof AE3D, wa: document.getElementById("sim-wa").href.indexOf("https://wa.me/972543547192") === 0 }));
     check("הדמיה בלי WebGL: הודעה ברורה, המנוע לא נטען, וכפתור הוואטסאפ עדיין עובד", s.no && s.load && s.cv && s.eng === "undefined" && s.wa, s); await ctx.close(); }
+  // ----- עמוד מניפת הגוונים -----
+  for (const [lang, w, h] of [["he", 1440, 900], ["en", 390, 844], ["fr", 320, 700]]) {
+    p = await open("colors.html?lang=" + lang, w, h, { reduce: true });
+    const okFan = await p.waitForFunction("window.__fan", { timeout: 120000 }).then(() => true).catch(() => false); await sleep(900);
+    s = await p.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth + 1, houses: document.querySelectorAll("#fan-h .chip").length, on: [...document.querySelectorAll('#fan-h .chip[aria-pressed="true"]')].map(b => b.dataset.v).join(), list: document.querySelectorAll("#fan-list .fsw").length, load: document.getElementById("fan-load").hidden, no: document.getElementById("fan-no").hidden, info: document.getElementById("fan-info").hidden, title: document.title, cvH: document.getElementById("fan-cv").getBoundingClientRect().height,
+      small: [...document.querySelectorAll("#fan-h .chip,#fan-list .fsw")].filter(b => b.getBoundingClientRect().height < 44).length,
+      he: document.documentElement.lang === "he" ? 0 : [...document.querySelectorAll("main *")].filter(e => e.children.length === 0 && /[א-ת]/.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
+    check("מניפה " + lang + " " + w + ": המניפה נטענת, חמישה בתי צבע, רשימת הגוונים של הבית, בלי גלילה לרוחב ובלי עברית בתרגום", okFan && !s.over && s.houses === 5 && s.on === "present" && s.list === 13 && s.load && s.no && s.info && s.cvH > 200 && s.small === 0 && s.he === 0 && (lang === "he" || !/[א-ת]/.test(s.title)), s);
+    await p.evaluate(() => document.querySelector('#fan-list .fsw[data-v="40I"]').click()); await sleep(500);
+    s = await p.evaluate(() => ({ info: !document.getElementById("fan-info").hidden, name: document.getElementById("fan-name").textContent, code: document.getElementById("fan-code").textContent, fin: document.getElementById("fan-fin").textContent, sim: document.getElementById("fan-sim").getAttribute("href"), wa: decodeURIComponent(document.getElementById("fan-wa").getAttribute("href")), rel: document.getElementById("fan-wa").rel, q: location.search, sel: window.__fan.selected(), back: !document.getElementById("fan-back").hidden, pressed: document.querySelectorAll('#fan-list .fsw[aria-pressed="true"]').length }));
+    check("מניפה " + lang + ": בחירת גוון מציגה שם, קוד וגימור, מסמנת אותו במניפה ומכינה קישור להדמיה ולוואטסאפ", s.info && s.name === { he: "גרפיט גס", en: "Rough Graphite", fr: "Graphite brut" }[lang] && s.code === "40I" && /IRON/.test(s.fin) && /^sim\.html\?c=40I/.test(s.sim) && /^https:\/\/wa\.me\/972543547192\?text=/.test(s.wa) && /\(40I\)\nhttps:\/\/alum-elbaz\.co\.il\/colors\.html\?c=40I$/.test(s.wa) && /noopener/.test(s.rel) && /c=40I/.test(s.q) && s.sel === 4 && s.back && s.pressed === 1, s);
+    await axe(p, "עמוד המניפה " + lang, "#fan-cv");
+    await p.evaluate(() => document.getElementById("fan-back").click()); await sleep(300);
+    await p.evaluate(() => document.querySelector('#fan-h .chip[data-v="forest"]').click()); await sleep(500);
+    s = await p.evaluate(() => ({ info: document.getElementById("fan-info").hidden, list: document.querySelectorAll("#fan-list .fsw").length, q: location.search, sel: window.__fan.selected(), ht: document.getElementById("fan-ht").textContent }));
+    check("מניפה " + lang + ": 'חזרה למניפה' סוגר את הגוון, והחלפת בית צבע מחליפה את המניפה ואת הרשימה", s.info && s.list === 6 && /h=forest/.test(s.q) && !/c=/.test(s.q) && s.sel === -1 && s.ht.length > 3, s);
+    await p.browserContext().close(); }
+  p = await open("colors.html?c=74I", 1440, 900, { reduce: true }); await p.waitForFunction("window.__fan", { timeout: 120000 }).catch(() => {}); await sleep(900);
+  s = await p.evaluate(() => { const c = document.getElementById("fan-cv").getBoundingClientRect(); return { on: document.querySelector('#fan-h .chip[aria-pressed="true"]').dataset.v, name: document.getElementById("fan-name").textContent, sel: window.__fan.selected(), x: c.left + c.width / 2, y: c.top + c.height / 2 }; });
+  check("מניפה: קישור ישיר ?c=74I פותח את הבית הנכון עם הגוון נבחר", s.on === "free" && s.name === "פלדה חלודה" && s.sel === 2, s);
+  await p.mouse.click(s.x, s.y); await sleep(500);
+  const cl = await p.evaluate(() => ({ sel: window.__fan.selected(), info: document.getElementById("fan-info").hidden }));
+  check("מניפה: לחיצה על המניפה כשגוון פתוח מחזירה למניפה", cl.sel === -1 && cl.info, cl); await p.browserContext().close();
+  p = await open("colors.html?h=neutral", 1440, 900, { reduce: true }); await p.waitForFunction("window.__fan", { timeout: 120000 }).catch(() => {}); await sleep(1200);
+  { const hit = await p.evaluate(() => { const c = document.getElementById("fan-cv").getBoundingClientRect(); return { x: c.left + c.width * 0.5, y: c.top + c.height * 0.6 }; }); await p.mouse.click(hit.x, hit.y); await sleep(600);
+    s = await p.evaluate(() => ({ sel: window.__fan.selected(), info: !document.getElementById("fan-info").hidden, code: document.getElementById("fan-code").textContent, q: location.search }));
+    check("מניפה: לחיצה על פס במניפה התלת-ממדית בוחרת גוון ומציגה את הפרטים שלו", s.sel >= 0 && s.info && /^(K001|\d+[FI])$/.test(s.code) && s.q.indexOf("c=" + s.code) >= 0, s); }
+  await p.browserContext().close();
+  p = await open('colors.html?h=<img src=x onerror=alert(1)>&c="><script>alert(1)</script>', 390, 844, { reduce: true }); await p.waitForFunction("window.__fanReady", { timeout: 120000 }).catch(() => {}); await sleep(500);
+  s = await p.evaluate(() => ({ imgs: document.querySelectorAll('img[src="x"]').length, scripts: [...document.scripts].filter(x => !x.src).length, on: document.querySelector('#fan-h .chip[aria-pressed="true"]').dataset.v, info: document.getElementById("fan-info").hidden }));
+  check("מניפה: ערכים זרים בכתובת לא נכנסים לדף", s.imgs === 0 && s.scripts === 0 && s.on === "present" && s.info, s); await p.browserContext().close();
+  { const ctx = await browser.createBrowserContext(); p = await ctx.newPage(); await p.setViewport({ width: 390, height: 844 });
+    await p.evaluateOnNewDocument(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; });
+    await p.goto(BASE + "colors.html", { waitUntil: "networkidle2" }); await sleep(800);
+    await p.evaluate(() => document.querySelector('#fan-list .fsw[data-v="95F"]').click()); await sleep(300);
+    s = await p.evaluate(() => ({ no: !document.getElementById("fan-no").hidden, load: document.getElementById("fan-load").hidden, cv: document.getElementById("fan-cv").hidden, list: document.querySelectorAll("#fan-list .fsw").length, name: document.getElementById("fan-name").textContent, info: !document.getElementById("fan-info").hidden }));
+    check("מניפה בלי WebGL: הודעה ברורה, והרשימה עדיין מאפשרת לבחור גוון ולראות את פרטיו", s.no && s.load && s.cv && s.list === 13 && s.info && s.name === "שחור מט", s); await ctx.close(); }
+  p = await open("sim.html?c=74I", 390, 844, { reduce: true }); await p.waitForFunction("window.__sim", { timeout: 120000 }).catch(() => {});
+  s = await p.evaluate(() => (document.querySelector('#sim-c .sw[aria-pressed="true"]') || { dataset: {} }).dataset.v);
+  check("מניפה: 'לראות את הגוון על חלון' פותח את ההדמיה עם אותו גוון", s === "74I", s); await p.browserContext().close();
+  p = await open("index.html", 1440, 900);
+  s = await p.evaluate(() => ({ nav: [...document.querySelectorAll('.nav .links a[href^="colors.html"]')].length, eng: [...document.scripts].some(x => /ae3d|colors\.js/.test(x.src)) }));
+  check("עמוד הבית: קישור למניפת הגוונים בתפריט, והמנוע לא נטען בעמוד הבית", s.nav === 1 && !s.eng, s); await p.browserContext().close();
   p = await open("index.html", 1440, 900);
   s = await p.evaluate(() => ({ nav: [...document.querySelectorAll('.nav .links a[href^="sim.html"]')].length, cta: !!document.querySelector('.simcta a[href^="sim.html"]'), eng: [...document.scripts].some(x => /ae3d|sim\.js/.test(x.src)) }));
   check("עמוד הבית: קישור להדמיה בתפריט וכפתור בסעיף השירותים, והמנוע הכבד לא נטען בעמוד הבית", s.nav === 1 && s.cta && !s.eng, s);

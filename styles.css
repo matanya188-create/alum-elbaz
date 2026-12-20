@@ -563,3 +563,33 @@ html.trprt #nt{display:none}
 .menu-btn.nw::after{top:5px;inset-inline-end:5px}
 .mnav a.me.nw::after{top:50%;margin-top:-6px;inset-inline-end:4px}
 @media (min-width:860px){.mnav a.me.nw::after{display:none}}
+
+/* ---- עמוד מניפת הגוונים ---- */
+.fanp .chips{margin-top:22px}
+.fan-grid{margin-top:22px;display:grid;gap:22px}
+.fan-stage{position:relative}
+.fan-stage canvas{display:block;width:100%;aspect-ratio:4/5;max-height:74vh;border-radius:var(--r);background:#2b1f19;touch-action:pan-y;cursor:grab}
+.fan-stage .sim-msg{inset:0 0 auto;height:auto;aspect-ratio:4/5;max-height:74vh;min-height:0;color:#e9e4dc}
+.fan-back{position:absolute;inset-block-start:12px;inset-inline-start:12px;background:#15171a;color:#fff;border-color:#15171a}
+.fan-back[hidden],.fan-info[hidden],.fan-tip[hidden],.fan-stage canvas[hidden]{display:none}
+.fan-panel{display:grid;gap:18px;align-content:start;min-width:0}
+.fan-ht{font-size:1.35rem;font-weight:600;max-width:none}
+.fan-tip{color:var(--muted)}
+.fan-info{display:grid;grid-template-columns:auto 1fr;gap:14px 16px;align-items:center}
+.fan-chip{width:72px;height:72px;border-radius:var(--r);border:1px solid #4a5159}
+.fan-name{font-size:1.5rem;font-weight:600;line-height:1.2}
+.fan-meta{margin-top:4px;color:var(--muted)}
+.fan-info .btn{grid-column:1/-1;justify-self:start;white-space:normal;text-align:center;padding-block:12px}
+.fan-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.fsw{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:56px;padding:6px 8px;border:1px solid #4a5159;border-radius:var(--r);text-align:start;color:var(--text)}
+.fsw-c{grid-row:1/3;width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,.18)}
+.fsw-n{font-size:.88rem;line-height:1.2;overflow-wrap:anywhere}
+.fsw-k{font-size:.78rem;color:var(--muted)}
+.fsw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+html.hc .fan-tip,html.hc .fan-meta,html.hc .fsw-k{color:#fff}
+@media (min-width:860px){
+  .fan-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+  .fan-stage{position:sticky;top:96px}
+  .fan-stage canvas,.fan-stage .sim-msg{aspect-ratio:4/3}
+}
+.fan-note .warn{display:inline-block;vertical-align:-3px;color:var(--accent)}
