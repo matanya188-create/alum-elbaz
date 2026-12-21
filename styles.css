@@ -593,3 +593,21 @@ html.hc .fan-tip,html.hc .fan-meta,html.hc .fsw-k{color:#fff}
   .fan-stage canvas,.fan-stage .sim-msg{aspect-ratio:4/3}
 }
 .fan-note .warn{display:inline-block;vertical-align:-3px;color:var(--accent)}
+
+/* ---- ראש עמוד הבית: כפתורים בולטים להדמיה ולמניפת הגוונים (אילן, 20/12: לקוחות לא מצאו את ההדמיה בתפריט בטלפון) ---- */
+.htools{margin-top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.htools-t{font-size:.95rem;color:#e7eaed;font-weight:600}
+.htools-b{display:flex;flex-wrap:wrap;gap:10px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:600;font-size:.98rem;background:rgba(10,12,14,.55);transition:transform var(--press) var(--ease),background-color .2s ease,color .2s ease}
+.hbtn:hover{background:var(--accent);color:#111}
+.hbtn:active{transform:scale(.97)}
+.hbtn svg{flex:none}
+html.hc .hbtn{background:#000}
+@media (prefers-reduced-motion:no-preference){.js .htools{--y:6px;animation:rise .6s var(--ease) 230ms both}}
+/* בטלפון: הכפתורים הצפים (שיתוף, אינסטגרם, WhatsApp) תופסים את הצד בתחתית המסך, אז שורת הכלים עולה מעל כפתורי הצעת המחיר וממורכזת כמוהם */
+@media (max-width:859px){
+  .hero .in{display:flex;flex-direction:column}
+  .hero .in>.htools{order:1;align-items:center;margin-top:20px}
+  .hero .in>.cta{order:2}
+  .htools-b{justify-content:center}
+}

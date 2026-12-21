@@ -244,6 +244,7 @@ MAIN = '''
     <h1 data-i18n-html="hero.h1">אלומיניום <em>ברמת גימור</em> של בית יוקרה.</h1>
     <p data-i18n="hero.p">חלונות, דלתות, ויטרינות וסגירות חורף. תכנון, ייצור והתקנה בכל הארץ, עם ליווי אישי עד אחרי המסירה.</p>
     <div class="cta"><a class="btn primary" href="{wa}" target="_blank" rel="noopener noreferrer" data-i18n="cta.quote">הצעת מחיר</a><a class="btn ghost" href="#projects" data-i18n="cta.projects">לפרויקטים שלנו</a></div>
+    <div class="htools"><span class="htools-t" data-i18n="hero.tools">רוצים לעצב את החלום שלכם?</span><span class="htools-b"><a class="hbtn" href="sim.html" data-keep-lang><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6z"/><path d="M4 7.4l8 4.6 8-4.6"/><path d="M12 12v9.2"/></svg><span data-i18n="hero.sim">הדמיה בתלת־ממד</span></a><a class="hbtn" href="colors.html" data-keep-lang><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20 3.2 9.6a11.4 11.4 0 0 1 17.6 0L12 20z"/><path d="M12 20 8.3 6.2"/><path d="M12 20l3.7-13.8"/></svg><span data-i18n="hero.fan">מניפת הגוונים</span></a></span></div>
   </div>
 </div>
 
