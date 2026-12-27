@@ -6,6 +6,7 @@
 # הרצה: python tools/gallery.py  ואחריה python tools/gen.py. קובצי הידיות (handles-*) לא נמחקים.
 import os, json, io, re, subprocess
 from PIL import Image, ImageOps
+from watermark import mark, md5   # סימן המים
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = r"C:\Users\matan\Desktop\אלום אלבז\תמונות של עבודות"
 OUT = os.path.join(ROOT, "assets", "g")
@@ -86,7 +87,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):   # נשארים: קטלוג הידיות וסרטוני רשת הפליסה
         if not f.startswith("handles-") and not re.match(r"screens-v\d\d\.", f): os.remove(os.path.join(OUT, f))
-    man = {}; log = {"trim": [], "small": [], "dup": [], "skip": []}
+    marked = {}; man = {}; log = {"trim": [], "small": [], "dup": [], "skip": []}
     for key, name, folder in LEAVES:
         files = sorted(f for f in os.listdir(os.path.join(SRC, folder)) if f.lower().endswith((".jpg", ".jpeg", ".png")))
         files.sort(key=lambda f: LEAD.index(f) if f in LEAD else 999)
@@ -103,12 +104,15 @@ if __name__ == "__main__":
             # הממוזערת מוצגת באריח ריבועי חתוך: הצד הקצר הוא שקובע את החדות, ולכן הוא 520 (בתמונה רחבה מאוד גובה 240 יצא מטושטש)
             k = min(1.0, 520.0 / min(im.size)); th = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
             if max(th.size) > 1300: th.thumbnail((1300, 1300), Image.LANCZOS)
-            big.save(os.path.join(OUT, "%s-%03d.webp" % (key, n)), "WEBP", quality=80, method=5)
-            th.save(os.path.join(OUT, "%s-%03d-t.webp" % (key, n)), "WEBP", quality=72, method=5)
+            mark(big).save(os.path.join(OUT, "%s-%03d.webp" % (key, n)), "WEBP", quality=80, method=5)
+            mark(th, True, n <= 2).save(os.path.join(OUT, "%s-%03d-t.webp" % (key, n)), "WEBP", quality=72, method=5)
             it = {"n": n, "w": big.width, "h": big.height, "tw": th.width, "th": th.height, "src": f}
             if f in LEAD: it["lead"] = 1
             out.append(it)
+        for q in out:
+            for e in ("", "-t"): fn = "%s-%03d%s.webp" % (key, q["n"], e); marked[fn] = md5(os.path.join(OUT, fn))
         man[key] = out; print(key, len(out), flush=True)
+    json.dump(dict(sorted(marked.items())), open(os.path.join(ROOT, "tools", "watermark.json"), "w", encoding="utf-8", newline="\n"), indent=0)
     tree = [[k, n, None if isinstance(f, str) else [[sk, sn] for sk, sn, _ in f]] for k, n, f in TREE]
     io.open(os.path.join(ROOT, "tools", "gallery.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({"tree": tree, "items": man}, ensure_ascii=False, separators=(",", ":")))
     vp = os.path.join(ROOT, "tools", "gallery_videos.json"); vid = json.load(open(vp, encoding="utf-8"))
