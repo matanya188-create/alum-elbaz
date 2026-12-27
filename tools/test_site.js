@@ -416,6 +416,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   s = await p.evaluate(() => ({ q: location.search, imgs: document.querySelectorAll('img[src="x"]').length, scripts: [...document.scripts].filter(x => !x.src).length, wa: decodeURIComponent(document.getElementById("sim-wa").href.split("text=")[1]), w: document.getElementById("sim-w").value }));
   check("הדמיה: ערכים זרים בכתובת מנוטרלים (רשימה סגורה וטווח מספרים), שום קוד לא נכנס לדף או להודעה", s.q === "?p=vit&s=9000&n=4&w=600&h=200&c=95F&d=center" && !s.imgs && !s.scripts && !/[<>]|javascript|script/i.test(s.wa) && s.w === "600", s);
   await p.browserContext().close();
+  // תמונה לשיתוף, ותמונות הערב שנטענות רק לפי דרישה
+  for (const lang of ["he", "fr"]) {
+    p = await open("sim.html?p=ws&c=40I&lang=" + lang, 390, 844, { reduce: true }); await p.waitForFunction("window.__sim", { timeout: 120000 }); await sleep(600);
+    s = await p.evaluate(async () => { const names = () => performance.getEntriesByType("resource").map(r => r.name).filter(n => /_eve/.test(n)).length, out = { eve0: names() };
+      const mm = window.matchMedia; window.matchMedia = q => /coarse/.test(q) ? { matches: true } : mm.call(window, q);
+      navigator.canShare = () => true; navigator.share = d => { window.__sh = d; return Promise.resolve(); };
+      document.getElementById("sim-shot").click(); for (let i = 0; i < 50 && !window.__sh; i++) await new Promise(r => setTimeout(r, 100));
+      const f = window.__sh && window.__sh.files[0]; if (f) { const bm = await createImageBitmap(f), c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; const x = c.getContext("2d"); x.drawImage(bm, 0, 0); const px = x.getImageData(0, 0, bm.width, bm.height - 250).data; let sum = 0; for (let i = 0; i < px.length; i += 4000) sum += px[i]; out.w = bm.width; out.lum = sum / (px.length / 4000); out.type = f.type; out.kb = f.size >> 10; out.text = window.__sh.text; }
+      document.getElementById("sim-night").click(); await window.__sim.whenIdle(); out.eve1 = names(); out.time = window.__sim.info().time; out.busy = document.getElementById("sim-night").hasAttribute("aria-busy"); return out; });
+    check("הדמיה " + lang + ": תמונה לשיתוף נוצרת במכשיר, לא ריקה, עם תיאור וקישור משחזר", s.w === 1200 && s.lum > 60 && s.type === "image/jpeg" && /https:\/\/alum-elbaz\.co\.il\/sim\.html\?p=ws&s=7000/.test(s.text) && (lang === "he" || !/[א-ת]/.test(s.text)), s);
+    check("הדמיה " + lang + ": תמונות הערב לא נטענות בכניסה, ונטענות בלחיצה על ערב", s.eve0 === 0 && s.eve1 === 2 && s.time === "evening" && !s.busy, s);
+    await p.browserContext().close();
+  }
+  p = await open("sim.html?p=ws", 1440, 900, { reduce: true }); await p.waitForFunction("window.__sim", { timeout: 120000 });
+  s = await p.evaluate(async () => { const o = {}; HTMLAnchorElement.prototype.click = function () { o.dl = this.download; o.blob = /^blob:/.test(this.href); }; document.getElementById("sim-shot").click(); for (let i = 0; i < 50 && !o.dl; i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 100)); o.msg = document.getElementById("sim-shmsg").textContent; o.vis = !document.getElementById("sim-shmsg").hidden; o.dis = document.getElementById("sim-shot").disabled; return o; });
+  check("הדמיה במחשב: התמונה נשמרת כקובץ ומוצגת הודעה", s.blob && /^alum-elbaz-ws-95F\.jpg$/.test(s.dl) && s.vis && /נשמרה/.test(s.msg) && !s.dis, s);
+  await p.browserContext().close();
   { const ctx = await browser.createBrowserContext(); p = await ctx.newPage(); await p.setViewport({ width: 390, height: 844 });
     await p.evaluateOnNewDocument(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; });
     await p.goto(BASE + "sim.html", { waitUntil: "networkidle2" }); await sleep(800);

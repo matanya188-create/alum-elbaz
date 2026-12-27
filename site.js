@@ -125,7 +125,7 @@
       "sim.color": "Profile color",
       "sim.col2": "Color",
       "sim.note": "Colors follow the Klil color fan. On-screen color is an approximation; choose the final shade from a physical sample.",
-      "sim.send": "Send me a quote for this",
+      "sim.send": "Send me a quote for this", "sim.shot": "Picture to share", "sim.illus": "For illustration only", "sim.saved": "The picture was saved on your device. You can attach it to a WhatsApp message.", "sim.serr": "We could not create the picture. You can take a screenshot instead.",
       "sim.note2": "The 3D view is for illustration only. Final sizes and details are set when we measure on site.",
       "sim.msg": "Hi, I built a design on your website and would like a quote:",
       "st.back": "Back to the home page"
@@ -247,7 +247,7 @@
       "sim.color": "Teinte du profilé",
       "sim.col2": "Teinte",
       "sim.note": "Teintes du nuancier Klil. La couleur à l'écran est approximative ; le choix final se fait sur un échantillon réel.",
-      "sim.send": "Recevoir un devis pour ce projet",
+      "sim.send": "Recevoir un devis pour ce projet", "sim.shot": "Image à partager", "sim.illus": "Image non contractuelle", "sim.saved": "L’image a été enregistrée sur votre appareil. Vous pouvez la joindre à un message WhatsApp.", "sim.serr": "Impossible de créer l’image. Vous pouvez faire une capture d’écran.",
       "sim.note2": "La vue 3D est donnée à titre indicatif. Les dimensions et détails définitifs sont fixés lors de la prise de mesures.",
       "sim.msg": "Bonjour, j'ai créé un projet sur votre site et j'aimerais un devis :",
       "st.back": "Retour à l'accueil"
