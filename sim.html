@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="preload" href="fonts/plex-hebrew-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=606362cc">
+<link rel="stylesheet" href="styles.css?v=3c0984e7">
 <script src="boot.js?v=136ab58c"></script>
 </head>
 <body>
@@ -101,10 +101,10 @@
           <p class="sim-note" data-i18n="sim.note">הגוונים לפי מניפת קליל. הצבע על המסך הוא קירוב בלבד; לבחירה סופית רואים מניפה אמיתית.</p>
         </fieldset>
         <a class="btn primary" id="sim-wa" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" data-i18n="sim.send">שלחו לי הצעת מחיר על זה</a>
-        <button type="button" class="btn ghost" id="sim-shot" hidden data-i18n="sim.shot">תמונה לשיתוף</button>
-        <p class="sim-note" id="sim-shmsg" role="status" hidden></p>
+        <p class="sim-note" id="sim-paste" hidden data-i18n="sim.paste">ייפתח וואטסאפ ווב עם המפרט, ותמונת ההדמיה תועתק. בחלון ההודעה לוחצים Ctrl+V כדי לצרף אותה, ושולחים.</p>
+        <p class="sim-note" id="sim-direct" role="status" hidden><span data-i18n="sim.direct">לא מצאתם אותנו ברשימת אנשי הקשר?</span> <a id="sim-direct-a" href="https://wa.me/972543547192" target="_blank" rel="noopener noreferrer" data-i18n="sim.direct2">לצ׳אט ישיר איתנו, בלי תמונה</a></p>
         <p class="sim-note" data-i18n="sim.note2">ההדמיה להמחשה בלבד. המידות והפרטים הסופיים נקבעים במדידה אצלכם.</p>
-        <span hidden id="sim-t-illus" data-i18n="sim.illus">להמחשה בלבד</span><span hidden id="sim-t-saved" data-i18n="sim.saved">התמונה נשמרה במכשיר. אפשר לצרף אותה להודעה בוואטסאפ.</span><span hidden id="sim-t-serr" data-i18n="sim.serr">לא הצלחנו ליצור תמונה. אפשר לצלם את המסך.</span><span hidden id="sim-t-handle" data-i18n="sim.handle">ידית</span><span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
+        <span hidden id="sim-t-illus" data-i18n="sim.illus">להמחשה בלבד</span><span hidden id="sim-t-handle" data-i18n="sim.handle">ידית</span><span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
       </div>
     </div>
     <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
@@ -140,7 +140,7 @@
 </dialog>
 <div id="nt-t" hidden><span data-k="ord" data-i18n="nt.ord">הזמנה</span><span data-k="done" data-i18n="nt.done">הושלם השלב:</span><span data-k="next" data-i18n="nt.next">השלב הבא:</span><span data-k="given" data-i18n="nt.given">ההזמנה נמסרה, ותעודת האחריות מחכה לכם באזור האישי.</span><span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span></div>
 <script type="module" src="notify.js?v=5a2d34db"></script>
-<script src="sim.js?v=5f8be09e" defer></script>
-<script src="site.js?v=a56117b2" defer></script>
+<script src="sim.js?v=cd0f0767" defer></script>
+<script src="site.js?v=2551bd05" defer></script>
 </body>
 </html>

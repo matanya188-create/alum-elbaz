@@ -73,6 +73,7 @@
     if (pr.grid) { o.hLines = [{ f: 1 / 3, w: -1 }, { f: 2 / 3, w: -1 }]; o.vLines = S.n === 2 ? [0.25, 0.75] : S.n === 1 ? [0.5] : [1 / 3, 2 / 3]; }
     return o;
   }
+  var msg = "";   /* הודעת הצעת המחיר, נבנית ב-link() */
   var txt = function (id) { var e = $(id); return e ? e.textContent : ""; };
   function colorOf(code) { var L = (window.AE3D && AE3D.KLIL) || []; for (var i = 0; i < L.length; i++) if (L[i].code === code) return L[i]; return null; }
   function colorLabel(c) { return d.documentElement.lang === "he" ? c.name + " · " + c.code : "Klil " + c.code; }
@@ -105,12 +106,12 @@
     var q = query(), lang = d.documentElement.lang, NL = String.fromCharCode(10), c = colorOf(S.c);
     var prod = ""; each('#sim-p .chip[aria-pressed="true"]', function (b) { prod = b.textContent; });
     var wings = S.n === 0 ? txt("sim-t-fixed") : S.n + " " + txt("sim-t-wings");
-    var msg = txt("sim-t-msg") + NL + prod + ", " + txt("sim-t-ser") + " " + S.s + ", " + wings + ", " + S.w + "×" + S.h + " " + txt("sim-t-cm")
+    msg = txt("sim-t-msg") + NL + prod + ", " + txt("sim-t-ser") + " " + S.s + ", " + wings + ", " + S.w + "×" + S.h + " " + txt("sim-t-cm")
       + (S.b ? NL + txt(S.o === "rope" ? "sim-t-shr" : "sim-t-she") + ", " + txt(S.os === "left" ? "sim-t-osl" : "sim-t-osr") : "")
       + (S.n > 0 ? NL + txt("sim-t-handle") + (lang === "fr" ? String.fromCharCode(160) : "") + ": " + handleName() : "")
       + NL + txt("sim-t-color") + (lang === "fr" ? String.fromCharCode(160) : "") + ": " + (c ? colorLabel(c) : S.c)
       + NL + "https://alum-elbaz.co.il/sim.html?" + q;
-    $("sim-wa").setAttribute("href", "https://wa.me/972543547192?text=" + encodeURIComponent(msg));
+    ["sim-wa", "sim-direct-a"].forEach(function (id) { $(id).setAttribute("href", "https://wa.me/972543547192?text=" + encodeURIComponent(msg)); });
     try { history.replaceState(null, "", location.pathname + "?" + q + (lang !== "he" ? "&lang=" + lang : "")); } catch (e) {}
   }
   function bar() {
@@ -142,17 +143,21 @@
   /* החלפת שפה: שמות הצבעים והודעת הוואטסאפ נבנים מחדש */
   if (window.MutationObserver) new MutationObserver(function () { swatches(); paint(); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
-  /* ---- תמונה לשיתוף: המבט הנוכחי, ומתחתיו לוגו, תיאור וכתובת האתר. נוצרת במכשיר של הלקוח ולא נשלחת לשום שרת ----
-     בטלפון נפתח חלון השיתוף של המכשיר; במחשב (או כשאין שיתוף קבצים) התמונה נשמרת. */
-  var logo = new Image(), shot = $("sim-shot"), smsg = $("sim-shmsg"), stm = 0; logo.src = "assets/logo-full.png";
-  function say(id) { smsg.textContent = txt(id); smsg.hidden = false; clearTimeout(stm); stm = setTimeout(function () { smsg.hidden = true; }, 7000); }
+  /* ---- "שלחו לי הצעת מחיר": התמונה של ההדמיה יחד עם המפרט. התמונה נוצרת במכשיר של הלקוח ולא נשלחת לשום שרת ----
+     בטלפון: חלון השיתוף של המכשיר, עם התמונה וההודעה. אי אפשר לבחור שם מראש איש קשר, ולכן אחריו מוצג קישור לצ'אט ישיר.
+     במחשב: התמונה מועתקת ללוח ונפתח וואטסאפ ווב בצ'אט שלנו עם ההודעה (לקישור של וואטסאפ אי אפשר לצרף קובץ).
+     אין תלת-ממד או אין תמיכה בדפדפן: הכפתור נשאר קישור וואטסאפ רגיל עם המפרט. */
+  var logo = new Image(), send = $("sim-wa"), paste = $("sim-paste"), direct = $("sim-direct"), busy = false; logo.src = "assets/logo-full.png";
+  function touch() { return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }
+  function canCopy() { return !touch() && !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write); }
+  function canShare() { try { return touch() && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.jpg", { type: "image/jpeg" })], text: "x" }); } catch (e) { return false; } }
   function lines() {
     var c = colorOf(S.c), nb = d.documentElement.lang === "fr" ? String.fromCharCode(160) : "", prod = ""; each('#sim-p .chip[aria-pressed="true"]', function (b) { prod = b.textContent; });
     return [prod + ", " + S.w + "×" + S.h + " " + txt("sim-t-cm"),
       txt("sim-t-ser") + " " + S.s + ", " + (S.n === 0 ? txt("sim-t-fixed") : S.n + " " + txt("sim-t-wings")),
       txt("sim-t-color") + nb + ": " + (c ? colorLabel(c) : S.c)];
   }
-  function picture() {
+  function picture(type) {
     V.snapshot();   /* מצייר עכשיו, כדי שאפשר יהיה להעתיק את הקנבס באותו רגע */
     var W = 1200, ih = Math.round(Math.max(0.62, Math.min(1.1, cv.height / cv.width)) * W), F = 250, c = d.createElement("canvas"), x = c.getContext("2d"), rtl = d.documentElement.dir === "rtl", pad = 48, L = lines(), fam = getComputedStyle(d.body).fontFamily;
     c.width = W; c.height = ih + F;
@@ -167,19 +172,25 @@
     put(L[0], ih + 72, 42, 700, "#ffffff"); put(L[1], ih + 120, 32, 400, "#d5d8dc"); put(L[2], ih + 164, 32, 400, "#d5d8dc");
     x.direction = "ltr"; put("alum-elbaz.co.il/sim.html", ih + 212, 28, 400, "#a9afb6");
     var uw = x.measureText("alum-elbaz.co.il/sim.html").width + 28; max -= uw; tx += rtl ? -uw : uw; x.direction = rtl ? "rtl" : "ltr"; put(txt("sim-t-illus"), ih + 212, 28, 400, "#a9afb6");
-    return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.9); });
+    return new Promise(function (res, rej) { c.toBlob(function (b) { if (b) res(b); else rej(new Error("blob")); }, type, 0.9); });
   }
-  function save(b) { var a = d.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = "alum-elbaz-" + S.p + "-" + S.c + ".jpg"; d.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); say("sim-t-saved"); }
-  shot.addEventListener("click", function () {
-    if (!V || shot.disabled) return; shot.disabled = true;
-    var done = function () { shot.disabled = false; };
-    picture().then(function (b) {
-      if (!b) throw new Error("blob");
-      var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches, f = null, data = null;
-      try { f = new File([b], "alum-elbaz-" + S.p + "-" + S.c + ".jpg", { type: "image/jpeg" }); data = { files: [f], text: lines().join(", ") + String.fromCharCode(10) + "https://alum-elbaz.co.il/sim.html?" + query() }; } catch (e) {}
-      if (!touch || !data || !navigator.canShare || !navigator.canShare(data)) { save(b); return; }
-      return navigator.share(data).catch(function (e) { if (!e || e.name !== "AbortError") save(b); });   /* ביטול של הלקוח אינו תקלה */
-    }).catch(function () { say("sim-t-serr"); }).then(done);
+  send.addEventListener("click", function (e) {
+    if (busy) { e.preventDefault(); return; }
+    if (!V || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var share = canShare(); if (!share && !canCopy()) return;
+    e.preventDefault(); busy = true; send.setAttribute("aria-busy", "true");
+    var text = msg, plain = send.href, job;
+    if (share) job = picture("image/jpeg").then(function (b) {
+      return navigator.share({ files: [new File([b], "alum-elbaz-" + S.p + "-" + S.c + ".jpg", { type: "image/jpeg" })], text: text });
+    }).catch(function (x) { if (!x || x.name !== "AbortError") location.href = plain; })   /* ביטול של הלקוח אינו תקלה */
+      .then(function () { direct.hidden = false; });
+    else job = new Promise(function (res) { res(navigator.clipboard.write([new ClipboardItem({ "image/png": picture("image/png") })])); })
+      .then(function () { paste.hidden = false; }, function () { paste.hidden = true; })   /* בלי העתקה: וואטסאפ נפתח עם המפרט בלבד */
+      .then(function () {
+        var url = "https://web.whatsapp.com/send?phone=972543547192&text=" + encodeURIComponent(text), w = window.open(url, "_blank");
+        if (w) { try { w.opener = null; } catch (x) {} } else location.href = url;
+      });
+    var done = function () { busy = false; send.removeAttribute("aria-busy"); }; job.then(done, done);
   });
 
   function swatches() {
@@ -187,7 +198,7 @@
     if (!box.firstChild) L.forEach(function (c) { var b = d.createElement("button"); b.type = "button"; b.className = "sw"; b.setAttribute("data-v", c.code); b.setAttribute("aria-pressed", "false"); b.style.backgroundColor = c.hex; box.appendChild(b); });
     each("#sim-c .sw", function (b) { var c = colorOf(b.getAttribute("data-v")); b.setAttribute("aria-label", colorLabel(c)); b.title = colorLabel(c); });
   }
-  function fail() { $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; $("sim-shot").hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
+  function fail() { $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; paste.hidden = direct.hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
   function gl() { try { return !!(window.WebGL2RenderingContext && d.createElement("canvas").getContext("webgl2")); } catch (e) { return false; } }
 
   fromUrl(); fix(); paint();
@@ -199,7 +210,7 @@
       var base = "assets/sim/";
       V = AE3D.mount(cv, { textures: { floor: base + "floor_oak.webp", floorRx: 4.2, floorRy: 3.5, stucco: base + "stucco.webp", backdrop: base + "garden_day.webp", backdropEve: base + "garden_eve.webp", backdropSide: base + "garden_day_side.jpg", backdropSideEve: base + "garden_eve_side.jpg", backdropBase: 0.425, roomWall: base + "room_wall.webp", roomWallAspect: 2.4 }, onLost: fail });
       swatches(); apply();
-      $("sim-load").hidden = true; $("sim-bar").hidden = false; shot.hidden = false; window.__sim = V;
+      $("sim-load").hidden = true; $("sim-bar").hidden = false; paste.hidden = !canCopy(); window.__sim = V;
     } catch (e) { fail(); }
   };
   d.head.appendChild(s);
