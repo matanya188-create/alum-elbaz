@@ -619,3 +619,10 @@ html.hc .hbtn{background:#000}
 @media (max-width:359px){.hbtn{padding-inline:12px;font-size:.92rem}}
 /* טלפון מתקפל פתוח או טאבלט קטן: התמונה נמוכה יותר, כדי שכפתורי ההדמיה והמניפה ייראו בלי גלילה */
 @media (min-width:600px) and (max-width:859px){.hero .ph{aspect-ratio:auto;height:36dvh;max-height:none}}
+/* הטמעה באתר זר: לא מציגים כלום (boot.js) */
+html.framed body{display:none!important}
+a[href^="tel:"]{white-space:nowrap}
+.tr-priv a{text-decoration:underline;text-underline-offset:3px}
+/* טקסט מוגדל בתפריט הנגישות: כשאין מקום לתפריט הרחב עוברים לתפריט המקופל, כדי שלא תהיה גלילה לרוחב */
+@media (min-width:860px) and (max-width:1099px){html.fs1 .nav .links,html.fs2 .nav .links{display:none}html.fs1 .menu-btn,html.fs2 .menu-btn{display:grid}html.fs1 .mnav.open,html.fs2 .mnav.open{display:block!important}}
+@media (min-width:1100px) and (max-width:1799px){html.fs2 .nav .links{display:none}html.fs2 .menu-btn{display:grid}html.fs2 .mnav.open{display:block!important}}

@@ -137,6 +137,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.browserContext().close();
   }
 
+  // ----- פרטיות וזכויות יוצרים, הטמעה באתר זר, טקסט מוגדל -----
+  for (const lang of ["he", "en", "fr"]) {
+    p = await open("privacy.html?lang=" + lang, 390, 844);
+    s = await p.evaluate(() => { const m = document.querySelector("main").textContent; return { h1: document.querySelector("h1").textContent, title: document.title, he: /[א-ת]/.test(document.querySelector("main").textContent), h2: document.querySelectorAll("main h2").length, li: document.querySelectorAll("main li").length, who: /Google/.test(m) && /GoatCounter/.test(m), tel: !!document.querySelector('main a[href="tel:+972543547192"]'), mail: !!document.querySelector('main a[href^="mailto:"]'), foot: !!document.querySelector('footer a[href^="privacy.html"]') }; });
+    check("פרטיות " + lang + ": כל הסעיפים, דרכי פנייה, וקישור בתחתית", s.h2 === 5 && s.li === 9 && s.who && s.tel && s.mail && s.foot && s.he === (lang === "he") && /[א-ת]/.test(s.title) === (lang === "he"), s);
+    o = await overflow(p); check("פרטיות " + lang + ": בלי גלישה", o.over <= 0 && o.cut.length === 0, o);
+    await axe(p, "פרטיות " + lang); await p.browserContext().close();
+    p = await open("track.html?lang=" + lang, 390, 844); s = await p.evaluate(() => { const a = document.querySelector('.tr-priv a'); return { a: a && a.getAttribute("href"), t: document.querySelector(".tr-priv").textContent }; });
+    check("אזור אישי " + lang + ": הודעת פרטיות ליד שדה הטלפון", /^privacy\.html/.test(s.a || "") && s.t.length > 40 && /[א-ת]/.test(s.t) === (lang === "he"), s); await p.browserContext().close();
+    const wide = []; p = await open("accessibility.html?lang=" + lang, 1440, 900); await p.evaluate(() => document.documentElement.classList.add("fs2", "ul", "hc"));
+    for (const w of [860, 1024, 1100, 1280, 1366, 1440, 1600, 1799, 1800, 1920]) { await p.setViewport({ width: w, height: 900 }); await sleep(80); const v = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (v > 1) wide.push(w + ":" + v); }
+    await p.setViewport({ width: 1366, height: 900 }); s = await p.evaluate(() => { document.querySelector(".menu-btn").click(); return document.getElementById("mnav").getBoundingClientRect().height; });
+    check("טקסט מוגדל " + lang + ": אין גלילה לרוחב במחשב, והתפריט המקופל נפתח", !wide.length && s > 100, { wide, s }); await p.browserContext().close();
+  }
+  { const ctx = await browser.createBrowserContext(); p = await ctx.newPage(); await p.setContent('<iframe src="' + BASE + 'index.html" width="900" height="500"></iframe>'); await sleep(1500);
+    const f = p.frames()[1]; s = f ? await f.evaluate(() => ({ cls: document.documentElement.classList.contains("framed"), shown: document.body ? getComputedStyle(document.body).display : "" })).catch(() => ({ left: true })) : { left: true };
+    check("הטמעה באתר זר: האתר לא מוצג בתוך מסגרת", s.left || (s.cls && s.shown === "none"), s); await ctx.close(); }
+
   // ----- עבודות לפי תחום -----
   for (const lang of ["he", "fr"]) { p = await open("index.html?lang=" + lang, 1440, 900); await scrollAll(p);
     s = await p.evaluate(() => { const im = [...document.querySelectorAll("main img, header img, footer img")]; const ci = [...document.querySelectorAll(".cat img")]; return { cats: document.querySelectorAll(".cat").length, pics: ci.length, broken: im.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src), noAlt: ci.filter(i => !i.alt || (document.documentElement.lang !== "he" && /[א-ת]/.test(i.alt))).length, old: im.filter(i => /\/(g[1-4]|u\d+)-/.test(i.src)).length, ratio: ci.map(i => { const r = i.getBoundingClientRect(); return Math.round(r.width / r.height * 100); }).filter(x => x !== 80).length }; });

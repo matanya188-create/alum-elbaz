@@ -69,7 +69,7 @@ NAV = '''<header class="nav">
 </header>
 '''
 
-TAIL = '''<footer><div class="wrap brand"><img src="assets/logo-full.png" width="656" height="560" alt="Alum Elbaz Ltd." loading="lazy" decoding="async"></div><div class="wrap"><span>&copy; <span dir="ltr">2014-2026</span> <span data-i18n="foot.co">אלום אלבז בע״מ</span></span><a href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a><a href="track.html" data-keep-lang data-i18n="foot.track">מעקב הזמנה</a></div></footer>
+TAIL = '''<footer><div class="wrap brand"><img src="assets/logo-full.png" width="656" height="560" alt="Alum Elbaz Ltd." loading="lazy" decoding="async"></div><div class="wrap"><span>&copy; <span dir="ltr">2014-2026</span> <span data-i18n="foot.co">אלום אלבז בע״מ</span></span><a href="accessibility.html" data-keep-lang data-i18n="foot.a11y">הצהרת נגישות</a><a href="privacy.html" data-keep-lang data-i18n="foot.priv">פרטיות וזכויות יוצרים</a><a href="track.html" data-keep-lang data-i18n="foot.track">מעקב הזמנה</a></div></footer>
 
 <button type="button" class="fsb" id="fsb" aria-pressed="false" hidden><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span id="fsb-t">מסך מלא</span></button>
 <button type="button" class="fab sh" id="share" aria-label="שיתוף האתר" data-i18n-label="sh.label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></button>
@@ -325,12 +325,34 @@ DOC = '''
     <h2 data-i18n="st.h2a">מה עשינו</h2>
     <ul data-i18n-html="st.la"><li>האתר נבנה לפי התקן הישראלי ת״י 5568 ברמה AA (מבוסס על WCAG 2.0).</li><li>ניווט מלא במקלדת, עם סימון ברור של המיקום ועם קישור דילוג לתוכן.</li><li>מבנה סמנטי לקוראי מסך, בעברית, באנגלית ובצרפתית.</li><li>תפריט נגישות: הגדלת טקסט, ניגודיות גבוהה, הדגשת קישורים ועצירת אנימציות.</li><li>האתר מכבד את הגדרת המכשיר להפחתת תנועה.</li></ul>
     <h2 data-i18n="st.h2b">מגבלות ידועות</h2>
-    <p data-i18n="st.pb">אנחנו ממשיכים לבדוק ולשפר את האתר. תמונות העבודות מתוארות לפי תחום בלבד, בלי תיאור מפורט. אם נתקלת בבעיה, נשמח שתספר לנו ונתקן.</p>
+    <p data-i18n="st.pb">אנחנו ממשיכים לבדוק ולשפר את האתר. תמונות העבודות מתוארות לפי תחום בלבד, בלי תיאור מפורט. ההדמיה התלת-ממדית היא תצוגה חזותית: הבחירות עצמן נעשות בכפתורים נגישים, והתיאור המלא מופיע בהודעה שנשלחת ב-WhatsApp. אם נתקלת בבעיה, נשמח שתספר לנו ונתקן.</p>
     <h2 data-i18n="st.h2c">נגישות השירות</h2>
     <p data-i18n="st.pc">השירות שלנו ניתן בבית הלקוח או באתר הבנייה: המדידה, הייעוץ וההתקנה נעשים אצלך. אפשר לפנות אלינו בטלפון, ב-WhatsApp או במייל.</p>
     <h2 data-i18n="st.h2d">רכז הנגישות</h2>
     <p data-i18n-html="st.pd">אילן אלבז<br>טלפון: <a href="tel:+972543547192" dir="ltr">054-354-7192</a><br>מייל: <a href="mailto:alumelbaz@gmail.com" dir="ltr">alumelbaz@gmail.com</a></p>
-    <p data-i18n="st.updated">ההצהרה עודכנה לאחרונה ב-12 בנובמבר 2026.</p>
+    <p data-i18n="st.updated">ההצהרה עודכנה לאחרונה ב-27 בדצמבר 2026.</p>
+    <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
+  </div>
+</main>
+
+'''
+
+PRIV = '''
+<main id="main" class="doc">
+  <div class="wrap">
+    <h1 data-i18n="pv.h1">פרטיות וזכויות יוצרים</h1>
+    <p data-i18n="pv.in">כאן מוסבר איזה מידע האתר אוסף, למה, למי הוא נמסר ומה הזכויות שלכם. האחראית למידע היא אלום אלבז בע״מ.</p>
+    <h2 data-i18n="pv.h2a">גלישה באתר</h2>
+    <ul data-i18n-html="pv.la"><li>אפשר לגלוש באתר בלי להירשם ובלי למסור פרטים. אין באתר פרסומות ואין טפסים.</li><li>אנחנו סופרים כניסות בעזרת השירות GoatCounter, בלי עוגיות. נשלחים אליו העמוד שנצפה, האתר שממנו הגעתם, רוחב המסך ולחיצות על כפתורים כמו WhatsApp וטלפון.</li><li>השפה והעדפות הנגישות נשמרות בדפדפן שלכם בלבד.</li><li>האתר מאוחסן ב-GitHub, שמקבל את כתובת ה-IP של המכשיר, כמו כל שרת אינטרנט.</li></ul>
+    <h2 data-i18n="pv.h2b">האזור האישי</h2>
+    <ul data-i18n-html="pv.lb"><li>כדי לראות הזמנה מקלידים את מספר הטלפון שמסרתם לנו. אין חובה חוקית למסור אותו. בלי המספר אי אפשר להיכנס לאזור האישי, אבל תמיד אפשר לברר את מצב ההזמנה בטלפון.</li><li>המספר משמש כדי לבדוק אם יש עליו הזמנה, לשלוח קוד כניסה ולהציג לכם את ההזמנה שלכם בלבד.</li><li>המספר נמסר ל-Google, ששולחת את הקוד, מגינה מפני שימוש לרעה (reCAPTCHA) ומאחסנת עבורנו את פרטי ההזמנה.</li><li>בהזמנה שמורים השם, הטלפון, הכתובת, תיאור העבודה והשלבים שלה. הפרטים משמשים לביצוע העבודה, לשירות ולאחריות, ולא נמכרים לאף אחד.</li><li>אחרי הכניסה הדפדפן זוכר אתכם. לחיצה על ״התנתק״ מבטלת את זה.</li></ul>
+    <h2 data-i18n="pv.h2c">הדמיה ו-WhatsApp</h2>
+    <p data-i18n="pv.pc">תמונת ההדמיה נוצרת במכשיר שלכם, ומגיעה אלינו רק אם אתם שולחים אותה. שיחה ב-WhatsApp מתנהלת לפי תנאי הפרטיות של WhatsApp. הפרטים שתכתבו לנו שם ישמשו כדי לענות לכם ולהכין הצעת מחיר.</p>
+    <h2 data-i18n="pv.h2d">הזכויות שלכם</h2>
+    <p data-i18n-html="pv.pd">אתם רשאים לעיין במידע ששמור עליכם ולבקש לתקן אותו, לפי חוק הגנת הפרטיות. אפשר גם לבקש למחוק מידע, ונעשה זאת אם אין חובה בדין לשמור אותו. פונים לאלום אלבז בע״מ בטלפון <a href="tel:+972543547192" dir="ltr">054-354-7192</a> או במייל <a href="mailto:alumelbaz@gmail.com" dir="ltr">alumelbaz@gmail.com</a>.</p>
+    <h2 data-i18n="pv.h2e">זכויות יוצרים</h2>
+    <p data-i18n="pv.pe">התמונות, הסרטונים, ההדמיות, הטקסטים, העיצוב והלוגו באתר שייכים לאלום אלבז בע״מ או שמותר לנו להשתמש בהם. אין להעתיק, לפרסם או להשתמש בהם לצורך מסחרי בלי אישור בכתב מאיתנו. מותר לשתף קישור לאתר, ולשתף הדמיה שבניתם לעצמכם. שמות מוצרים וסימני מסחר של חברות אחרות שייכים לבעליהם.</p>
+    <p data-i18n="pv.up">העמוד עודכן לאחרונה ב-27 בדצמבר 2026.</p>
     <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
   </div>
 </main>
@@ -364,6 +386,9 @@ works = (HEAD.format(page="works.html", title="העבודות שלנו | אלו�
          + nav(False) + WORKS.format(chips=chips, gsecs=gsecs) + LB + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
 io.open(os.path.join(ROOT, "works.html"), "w", encoding="utf-8", newline="\n").write(works)
 io.open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8", newline="\n").write(index)
+priv = (HEAD.format(page="privacy.html", title="פרטיות וזכויות יוצרים | אלום אלבז", desc="איזה מידע האתר של אלום אלבז בע״מ אוסף, למה, ומה הזכויות שלכם.", tk=' data-title-key="pv.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+        + nav(False) + PRIV + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS))
+io.open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf-8", newline="\n").write(priv)
 io.open(os.path.join(ROOT, "accessibility.html"), "w", encoding="utf-8", newline="\n").write(acc)
 # ---- עמוד ההדמיה התלת-ממדית ----
 def chips(gid, items):
@@ -488,6 +513,7 @@ TRACKP = '''
         <input id="tr-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="050-1234567" aria-describedby="tr-note tr-err">
         <button type="submit" class="btn primary" id="tr-send" data-i18n="tr.send">שלחו לי קוד</button>
         <p class="tr-note" id="tr-note" data-i18n="tr.note">נשלח אליכם קוד חד־פעמי בהודעת SMS. מספר הטלפון נמסר ל-Google לצורך האימות ולמניעת שימוש לרעה.</p>
+        <p class="tr-note tr-priv"><span data-i18n="tr.priv">מסירת המספר תלויה ברצונכם, והוא משמש רק לכניסה ולהצגת ההזמנה שלכם.</span> <a href="privacy.html" data-keep-lang data-i18n="foot.priv">פרטיות וזכויות יוצרים</a></p>
       </form>
       <form class="tr-form" id="tr-code" hidden novalidate>
         <p class="tr-sent" id="tr-sent" role="status"></p>
@@ -530,8 +556,8 @@ io.open(os.path.join(ROOT, "track.html"), "w", encoding="utf-8", newline="\n").w
 SITE = "https://alum-elbaz.co.il/"
 def lastmod(f): return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(ROOT, f))).isoformat()
 sm = "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("sim.html", "sim.html"), ("colors.html", "colors.html"), ("accessibility.html", "accessibility.html")]]
+               + ["  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE, pg, lastmod(f)) for pg, f in [("", "index.html"), ("works.html", "works.html"), ("sim.html", "sim.html"), ("colors.html", "colors.html"), ("privacy.html", "privacy.html"), ("accessibility.html", "accessibility.html")]]
                + ["</urlset>", ""])
 io.open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write(sm)
-io.open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(["User-agent: *", "Allow: /", "", "Sitemap: " + SITE + "sitemap.xml", ""]))
+io.open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(["User-agent: *", "Allow: /", "", "# איסוף תוכן לאימון מודלים: לא מאושר (לא משפיע על חיפוש Google)"] + ["User-agent: " + b for b in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "Meta-ExternalAgent", "Amazonbot")] + ["Disallow: /", "", "Sitemap: " + SITE + "sitemap.xml", ""]))
 print("ok", len(index), len(acc))

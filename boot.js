@@ -2,6 +2,11 @@
 (function () {
   var d = document.documentElement, LANGS = ["he", "en", "fr"], lang = "he", prefs = {};
   d.classList.add("js");
+  /* הגנה מהטמעה באתר זר (clickjacking והעתקת האתר במסגרת): GitHub Pages לא מאפשר כותרת frame-ancestors, ולכן העמוד מוסתר ומנסה לצאת מהמסגרת */
+  if (window.top !== window.self) {
+    var same = false; try { same = window.top.location.origin === location.origin; } catch (e) {}
+    if (!same) { d.classList.add("framed"); try { window.top.location.replace(location.href); } catch (e) {} }
+  }
   /* כניסה לאתר מתחילה תמיד מלמעלה: בלי שחזור מיקום גלילה ישן, ובלי #סעיף שנשאר בכתובת מלחיצה קודמת.
      יוצא מן הכלל: הגעה מעמוד אחר באתר (למשל מהצהרת הנגישות ל"צור קשר"). */
   /* בעלי העסק מוציאים את המכשיר שלהם מספירת המבקרים: alum-elbaz.co.il/#no-count (וחזרה: #count-me).

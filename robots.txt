@@ -1,4 +1,15 @@
 User-agent: *
 Allow: /
 
+# איסוף תוכן לאימון מודלים: לא מאושר (לא משפיע על חיפוש Google)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+Disallow: /
+
 Sitemap: https://alum-elbaz.co.il/sitemap.xml
