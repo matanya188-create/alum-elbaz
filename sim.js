@@ -1,4 +1,4 @@
-/* עמוד ההדמיה: מעצב תלת-ממדי של חלון, ויטרינה או דלת. המנוע (ae3d.min.js) נטען רק כאן, ורק אם המכשיר מציג תלת-ממד.
+/* עמוד ההדמיה: מעצב תלת-ממדי של חלון, ויטרינה, דלת, תריס או פרגולה. המנוע (ae3d.min.js) נטען רק כאן, ורק אם המכשיר מציג תלת-ממד.
    כל הערכים מהכתובת עוברים רשימה סגורה או טווח מספרים, כך שקישור זר לא יכול להכניס לדף טקסט משלו. */
 (function () {
   "use strict";
@@ -11,10 +11,23 @@
     wh:   { kind: "window", op: "hinge", family: "standard", s: ["4500", "5500", "5600"], tilt: 1, n: [0, 1, 2], dn: 1, w: [50, 220, 90], h: [50, 220, 120], box: 1 },
     be:   { kind: "window", op: "hinge", family: "belgian", s: ["4300", "4100"], n: [0, 1, 2], dn: 2, w: [60, 240, 140], h: [60, 240, 150], grid: 1, box: 1 },
     vit:  { kind: "vitrina", op: "slide", family: "standard", s: ["9000", "9200", "9400", "2200", "7300"], n: [2, 3, 4], dn: 4, w: [160, 600, 400], h: [200, 250, 240], dir: 1, box: 1 },
-    door: { kind: "door", op: "hinge", family: "standard", s: ["4500", "5500", "4300"], n: [1, 2], dn: 1, w: [80, 220, 95], h: [200, 250, 215], box: 1 }
+    door: { kind: "door", op: "hinge", family: "standard", s: ["4500", "5500", "4300"], n: [1, 2], dn: 1, w: [80, 220, 95], h: [200, 250, 215], box: 1 },
+    arw:  { kind: "window", op: "hinge", family: "standard", s: ["4500", "5500", "5600", "4300"], n: [1, 2], dn: 2, w: [60, 220, 120], h: [100, 220, 170], arch: 1 },
+    ard:  { kind: "door", op: "hinge", family: "standard", s: ["4300", "4500", "5500"], n: [1, 2], dn: 2, w: [80, 220, 150], h: [210, 265, 250], arch: 1 },
+    lou:  { kind: "window", op: "slide", family: "standard", s: ["7000", "9000", "1700"], n: [2, 3, 4], dn: 2, w: [80, 400, 160], h: [60, 220, 130], louver: 1, view: "out" },
+    pal:  { kind: "pergola", s: [""], n: [0], dn: 0, w: [200, 700, 450], h: [230, 300, 260], dp: [150, 500, 320], pg: 1, view: "out" },
+    pel:  { kind: "pergola", s: [""], n: [0], dn: 0, w: [250, 700, 450], h: [240, 300, 270], dp: [200, 500, 350], pg: 2, view: "out" }
   };
+  /* אפשרויות שיש רק לחלק מהמוצרים: שם בכתובת, קבוצת הכפתורים, הערכים (הראשון הוא ברירת המחדל), ומתי הן מוצגות */
+  var X = [
+    { k: "a", v: ["round", "point"], on: function (p) { return !!p.arch; } },
+    { k: "rf", v: ["fabric", "louver"], on: function (p) { return p.pg === 2; } },
+    { k: "cl", v: ["cream", "gray", "dark"], on: function (p) { return p.pg === 2 && S.rf === "fabric"; } },
+    { k: "sp", v: ["posts", "rods"], on: function (p) { return p.pg === 1; } },
+    { k: "sl", v: ["same", "wood"], on: function (p) { return p.pg === 1; } }
+  ];
   var DIRS = ["center", "toright", "toleft"], GLASS = ["clear", "frost", "tint"];
-  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "", hf: "black" }, V = null, open = false, mode = "turn", night = false, shut = false;
+  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "", hf: "black", a: "round", rf: "fabric", cl: "cream", sp: "posts", sl: "same", dp: 320 }, V = null, open = false, mode = "turn", night = false, shut = false, viewDef = "in";
   var clampN = function (v, r) { v = Math.round(parseFloat(v)); return isFinite(v) ? Math.max(r[0], Math.min(r[1], v)) : r[2]; };
 
   /* הידיות שמתאימות לכל סדרה, לפי קטלוגי קליל. אותה טבלה כמו במנוע (handleOptions); הראשונה היא ברירת המחדל */
@@ -32,18 +45,20 @@
     if (pr.s.indexOf(S.s) < 0) S.s = pr.s[0];
     S.w = clampN(S.w, pr.w); S.h = clampN(S.h, pr.h);
     if (DIRS.indexOf(S.d) < 0) S.d = "center";
-    if (S.d === "center" && S.n < 4) S.d = "toleft";
+    if (pr.dir && S.d === "center" && S.n < 4) S.d = "toleft";
     if (GLASS.indexOf(S.g) < 0) S.g = "clear";
-    if (hopts(pr, S.s).indexOf(S.hd) < 0) S.hd = hopts(pr, S.s)[0];
+    if (!pr.pg && !pr.louver && hopts(pr, S.s).indexOf(S.hd) < 0) S.hd = hopts(pr, S.s)[0];
     if (FINS.indexOf(S.hf) < 0) S.hf = "black";
     S.b = pr.box && S.b ? 1 : 0;
+    X.forEach(function (x) { if (x.v.indexOf(S[x.k]) < 0) S[x.k] = x.v[0]; });
+    if (pr.dp) S.dp = clampN(S.dp, pr.dp);
     if (S.o !== "rope") S.o = "electric";
     if (S.os !== "left") S.os = "right";
     if (!/^[A-Z0-9]{2,5}$/.test(S.c)) S.c = "95F";
   }
   function fromUrl() {
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
-    if (P[q.get("p")]) { S.p = q.get("p"); var pr = P[S.p]; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; }
+    if (P[q.get("p")]) { S.p = q.get("p"); var pr = P[S.p]; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; if (pr.dp) S.dp = pr.dp[2]; }
     if (q.has("s")) S.s = String(q.get("s"));
     if (q.has("n")) S.n = parseInt(q.get("n"), 10);
     if (q.has("w")) S.w = q.get("w");
@@ -56,20 +71,26 @@
     S.b = q.get("b") === "1" ? 1 : 0;
     if (q.has("o")) S.o = q.get("o");
     if (q.has("os")) S.os = q.get("os");
+    if (q.has("dp")) S.dp = q.get("dp");
+    X.forEach(function (x) { if (q.has(x.k)) S[x.k] = q.get(x.k); });
   }
+  function handles() { return S.n > 0 && !P[S.p].louver; }   /* בתריס הרפפות מסתכלים על התריס, לא על ידית החלון שמאחוריו */
   function query() {
-    var pr = P[S.p], a = ["p=" + S.p, "s=" + S.s, "n=" + S.n, "w=" + S.w, "h=" + S.h, "c=" + S.c];
+    var pr = P[S.p], a = pr.pg ? ["p=" + S.p, "w=" + S.w, "h=" + S.h, "dp=" + S.dp, "c=" + S.c] : ["p=" + S.p, "s=" + S.s, "n=" + S.n, "w=" + S.w, "h=" + S.h, "c=" + S.c];
+    X.forEach(function (x) { if (x.on(pr)) a.push(x.k + "=" + S[x.k]); });
     if (pr.dir && S.n >= 2) a.push("d=" + S.d);
-    if (S.g !== "clear") a.push("g=" + S.g);
-    if (S.n > 0 && S.hd !== hopts(pr, S.s)[0]) a.push("hd=" + S.hd);
-    if (S.n > 0 && S.hf !== "black") a.push("hf=" + S.hf);
+    if (!pr.pg && S.g !== "clear") a.push("g=" + S.g);
+    if (handles() && S.hd !== hopts(pr, S.s)[0]) a.push("hd=" + S.hd);
+    if (handles() && S.hf !== "black") a.push("hf=" + S.hf);
     if (S.b) a.push("b=1");
     if (S.b && S.o === "rope") a.push("o=rope");
     if (S.b && S.os === "left") a.push("os=left");
     return a.join("&");
   }
   function spec() {
-    var pr = P[S.p], o = { kind: pr.kind, op: pr.op, family: pr.family, series: S.s, tilt: !!pr.tilt, wings: S.n, w: S.w, h: S.h, color: S.c, glass: S.g, box: !!S.b, shutterOp: S.o, shutterSide: S.os, openDir: S.d, handle: S.hd, handleFinish: S.hf, handleOn: true, handleHex: pr.family === "belgian" ? "#2a2b2e" : "#c6c9cd" };
+    var pr = P[S.p];
+    if (pr.pg) return { kind: "pergola", roof: pr.pg === 1 ? "slats" : S.rf, support: S.sp, slat: S.sl, fabric: S.cl, w: S.w, h: S.h, depth: S.dp, color: S.c };
+    var o = { kind: pr.kind, op: pr.op, family: pr.arch && /^4[13]/.test(S.s) ? "belgian" : pr.family, arch: pr.arch ? S.a : "", louver: !!pr.louver, series: S.s, tilt: !!pr.tilt, wings: S.n, w: S.w, h: S.h, color: S.c, glass: S.g, box: !!S.b, shutterOp: S.o, shutterSide: S.os, openDir: S.d, handle: S.hd, handleFinish: S.hf, handleOn: true, handleHex: pr.family === "belgian" ? "#2a2b2e" : "#c6c9cd" };
     if (pr.grid) { o.hLines = [{ f: 1 / 3, w: -1 }, { f: 2 / 3, w: -1 }]; o.vLines = S.n === 2 ? [0.25, 0.75] : S.n === 1 ? [0.5] : [1 / 3, 2 / 3]; }
     return o;
   }
@@ -91,24 +112,32 @@
     $("sim-fo").hidden = !S.b; $("sim-fos").hidden = !S.b;
     each("#sim-os .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.os)); });
     each("#sim-o .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.o)); });
+    $("sim-fs").hidden = $("sim-fn").hidden = $("sim-fg").hidden = !!pr.pg;
+    X.forEach(function (x) { $("sim-f-" + x.k).hidden = !x.on(pr); each("#sim-" + x.k + " .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S[x.k])); }); });
+    $("sim-ldp").hidden = !pr.dp;
     each("#sim-g .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.g)); });
-    var ho = hopts(pr, S.s); $("sim-fh").hidden = S.n === 0;
-    $("sim-fhf").hidden = S.n === 0; each("#sim-hf .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.hf)); });
+    var ho = hopts(pr, S.s); $("sim-fh").hidden = $("sim-fhf").hidden = !handles();
+    each("#sim-hf .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.hf)); });
     each("#sim-hd .chip", function (b) { var v = b.getAttribute("data-v"); b.hidden = ho.indexOf(v) < 0; b.setAttribute("aria-pressed", String(v === S.hd)); });
-    [["w", pr.w], ["h", pr.h]].forEach(function (x) { var r = $("sim-" + x[0]); r.min = x[1][0]; r.max = x[1][1]; r.value = S[x[0]]; $("sim-" + x[0] + "o").textContent = S[x[0]]; });
+    [["w", pr.w], ["h", pr.h], ["dp", pr.dp]].forEach(function (x) { if (!x[1]) return; var r = $("sim-" + x[0]); r.min = x[1][0]; r.max = x[1][1]; r.value = S[x[0]]; $("sim-" + x[0] + "o").textContent = S[x[0]]; });
     each("#sim-c .sw", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.c)); });
     var c = colorOf(S.c); $("sim-cn").textContent = c ? colorLabel(c) : "";
     link();
   }
   /* קישור הוואטסאפ: תיאור ההדמיה + קישור שמשחזר אותה. גם הכתובת בדפדפן מתעדכנת, כדי שאפשר יהיה להעתיק אותה. */
   function handleName() { var t = ""; each('#sim-hd .chip[aria-pressed="true"]', function (b) { t = b.textContent; }); each('#sim-hf .chip[aria-pressed="true"]', function (b) { t += ", " + b.textContent; }); return t; }
+  /* שורות תיאור של האפשרויות המיוחדות: "כותרת: הבחירה", מתוך הכפתורים שבדף, ולכן תמיד בשפה הנוכחית */
+  function picked(id) { var t = ""; each("#" + id + ' .chip[aria-pressed="true"]', function (b) { t = b.textContent; }); return t; }
+  function extras() { var pr = P[S.p], nb = d.documentElement.lang === "fr" ? String.fromCharCode(160) : ""; return X.filter(function (x) { return x.on(pr); }).map(function (x) { return $("sim-f-" + x.k).querySelector("legend").textContent + nb + ": " + picked("sim-" + x.k); }); }
+  function sizes() { return S.w + "×" + (P[S.p].pg ? S.dp + " " + txt("sim-t-cm") + ", " + txt("sim-t-h") + " " + S.h : S.h) + " " + txt("sim-t-cm"); }
   function link() {
     var q = query(), lang = d.documentElement.lang, NL = String.fromCharCode(10), c = colorOf(S.c);
     var prod = ""; each('#sim-p .chip[aria-pressed="true"]', function (b) { prod = b.textContent; });
     var wings = S.n === 0 ? txt("sim-t-fixed") : S.n + " " + txt("sim-t-wings");
-    msg = txt("sim-t-msg") + NL + prod + ", " + txt("sim-t-ser") + " " + S.s + ", " + wings + ", " + S.w + "×" + S.h + " " + txt("sim-t-cm")
+    msg = txt("sim-t-msg") + NL + prod + ", " + (P[S.p].pg ? "" : txt("sim-t-ser") + " " + S.s + ", " + wings + ", ") + sizes()
+      + extras().map(function (t) { return NL + t; }).join("")
       + (S.b ? NL + txt(S.o === "rope" ? "sim-t-shr" : "sim-t-she") + ", " + txt(S.os === "left" ? "sim-t-osl" : "sim-t-osr") : "")
-      + (S.n > 0 ? NL + txt("sim-t-handle") + (lang === "fr" ? String.fromCharCode(160) : "") + ": " + handleName() : "")
+      + (handles() ? NL + txt("sim-t-handle") + (lang === "fr" ? String.fromCharCode(160) : "") + ": " + handleName() : "")
       + NL + txt("sim-t-color") + (lang === "fr" ? String.fromCharCode(160) : "") + ": " + (c ? colorLabel(c) : S.c)
       + NL + "https://alum-elbaz.co.il/sim.html?" + q;
     ["sim-wa", "sim-direct-a"].forEach(function (id) { $(id).setAttribute("href", "https://wa.me/972543547192?text=" + encodeURIComponent(msg)); });
@@ -123,17 +152,19 @@
     $("sim-tilt").setAttribute("aria-pressed", String(open && mode === "tilt"));
     $("sim-night").setAttribute("aria-pressed", String(night));
     if (!I.shutter) shut = false;
-    $("sim-shut").hidden = !I.shutter; $("sim-shut").setAttribute("aria-pressed", String(shut));
+    $("sim-shut").hidden = !I.shutter; $("sim-sh1").hidden = !!P[S.p].louver; $("sim-sh2").hidden = !P[S.p].louver; $("sim-shut").setAttribute("aria-pressed", String(shut));
   }
-  function apply() { fix(); paint(); if (V) { V.update(spec()); V.setOpen(open ? 1 : 0, mode); bar(); V.setShutter(shut ? 1 : 0); } }
+  function apply() { fix(); paint(); if (V) { V.update(spec()); V.setOpen(open ? 1 : 0, mode); bar(); V.setShutter(shut ? 1 : 0);
+    var v = P[S.p].view || "in"; if (v !== viewDef) { viewDef = v; V.view(v, true); } } }   /* תריס ופרגולה נראים קודם מבחוץ */
 
   /* ---- אירועים ---- */
   function group(id, key, num) { $(id).addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; var v = b.getAttribute("data-v"); S[key] = num ? +v : v;
-    if (key === "p") { var pr = P[S.p]; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; open = false; }
+    if (key === "p") { var pr = P[S.p]; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; if (pr.dp) S.dp = pr.dp[2]; open = shut = false; }
     if (key === "n" && S.p === "door") S.w = S.n === 2 ? 180 : 95;
+    if (key === "n" && S.p === "ard") S.w = S.n === 2 ? 150 : 100;
     apply(); }); }
-  group("sim-p", "p"); group("sim-s", "s"); group("sim-n", "n", 1); group("sim-d", "d"); group("sim-b", "b", 1); group("sim-g", "g"); group("sim-hd", "hd"); group("sim-hf", "hf"); group("sim-o", "o"); group("sim-os", "os"); group("sim-c", "c");
-  ["w", "h"].forEach(function (k) { $("sim-" + k).addEventListener("input", function () { S[k] = this.value; apply(); }); });
+  group("sim-p", "p"); group("sim-s", "s"); group("sim-n", "n", 1); group("sim-d", "d"); group("sim-b", "b", 1); group("sim-g", "g"); group("sim-hd", "hd"); group("sim-hf", "hf"); group("sim-o", "o"); group("sim-os", "os"); group("sim-c", "c"); X.forEach(function (x) { group("sim-" + x.k, x.k); });
+  ["w", "h", "dp"].forEach(function (k) { $("sim-" + k).addEventListener("input", function () { S[k] = this.value; apply(); }); });
   function toggle(m) { if (!V) return; if (open && mode === m) open = false; else { open = true; mode = m; } V.setOpen(open ? 1 : 0, mode); bar(); }
   $("sim-open").addEventListener("click", function () { toggle("turn"); });
   $("sim-tilt").addEventListener("click", function () { toggle("tilt"); });
@@ -153,8 +184,8 @@
   function canShare() { try { return touch() && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.jpg", { type: "image/jpeg" })], text: "x" }); } catch (e) { return false; } }
   function lines() {
     var c = colorOf(S.c), nb = d.documentElement.lang === "fr" ? String.fromCharCode(160) : "", prod = ""; each('#sim-p .chip[aria-pressed="true"]', function (b) { prod = b.textContent; });
-    return [prod + ", " + S.w + "×" + S.h + " " + txt("sim-t-cm"),
-      txt("sim-t-ser") + " " + S.s + ", " + (S.n === 0 ? txt("sim-t-fixed") : S.n + " " + txt("sim-t-wings")),
+    return [prod + ", " + sizes(),
+      (P[S.p].pg ? [] : [txt("sim-t-ser") + " " + S.s, S.n === 0 ? txt("sim-t-fixed") : S.n + " " + txt("sim-t-wings")]).concat(extras()).join(", "),
       txt("sim-t-color") + nb + ": " + (c ? colorLabel(c) : S.c)];
   }
   function picture(type) {

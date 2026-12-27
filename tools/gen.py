@@ -407,7 +407,7 @@ SIMP = '''
         <div class="sim-bar" id="sim-bar" hidden>
           <button type="button" class="chip" id="sim-open" aria-pressed="false" data-i18n="sim.open">פתיחה</button>
           <button type="button" class="chip" id="sim-tilt" aria-pressed="false" hidden data-i18n="sim.tilt">קיפ</button>
-          <button type="button" class="chip" id="sim-shut" aria-pressed="false" hidden data-i18n="sim.shut">תריס למטה</button>
+          <button type="button" class="chip" id="sim-shut" aria-pressed="false" hidden><span id="sim-sh1" data-i18n="sim.shut">תריס למטה</span><span id="sim-sh2" hidden data-i18n="sim.louv">סגירת הרפפות</span></button>
           <button type="button" class="chip" id="sim-night" aria-pressed="false" data-i18n="sim.night">ערב</button>
           <button type="button" class="chip" data-view="in" data-i18n="sim.vin">מבפנים</button>
           <button type="button" class="chip" data-view="out" data-i18n="sim.vout">מבחוץ</button>
@@ -417,17 +417,23 @@ SIMP = '''
       </div>
       <div class="sim-panel">
         <fieldset><legend data-i18n="sim.prod">מוצר</legend>%(prod)s</fieldset>
-        <fieldset><legend data-i18n="sim.ser">סדרת פרופיל (קליל)</legend>%(series)s</fieldset>
-        <fieldset><legend data-i18n="sim.wn">כנפיים</legend>%(wings)s</fieldset>
+        <fieldset id="sim-f-a"><legend data-i18n="sim.a">צורת הקשת</legend>%(xa)s</fieldset>
+        <fieldset id="sim-f-rf"><legend data-i18n="sim.rf">גג הפרגולה</legend>%(xrf)s</fieldset>
+        <fieldset id="sim-f-cl"><legend data-i18n="sim.fb">גוון הבד</legend>%(xfb)s</fieldset>
+        <fieldset id="sim-f-sp"><legend data-i18n="sim.sp">נשיאה</legend>%(xsp)s</fieldset>
+        <fieldset id="sim-f-sl"><legend data-i18n="sim.sl">גוון השלבים</legend>%(xsl)s</fieldset>
+        <fieldset id="sim-fs"><legend data-i18n="sim.ser">סדרת פרופיל (קליל)</legend>%(series)s</fieldset>
+        <fieldset id="sim-fn"><legend data-i18n="sim.wn">כנפיים</legend>%(wings)s</fieldset>
         <fieldset id="sim-fd"><legend data-i18n="sim.dir">כיוון פתיחה</legend>%(dirs)s</fieldset>
         <fieldset><legend data-i18n="sim.size">מידות (ס״מ)</legend>
           <label class="rng"><span data-i18n="sim.w">רוחב</span><input type="range" id="sim-w" min="60" max="600" step="5" value="400"><output id="sim-wo" for="sim-w" dir="ltr">400</output></label>
           <label class="rng"><span data-i18n="sim.h">גובה</span><input type="range" id="sim-h" min="50" max="270" step="5" value="240"><output id="sim-ho" for="sim-h" dir="ltr">240</output></label>
+          <label class="rng" id="sim-ldp" hidden><span data-i18n="sim.dp">עומק</span><input type="range" id="sim-dp" min="150" max="500" step="5" value="320"><output id="sim-dpo" for="sim-dp" dir="ltr">320</output></label>
         </fieldset>
         <fieldset id="sim-fb"><legend data-i18n="sim.box">תריס גלילה</legend>%(box)s</fieldset>
         <fieldset id="sim-fo"><legend data-i18n="sim.op">הפעלת התריס</legend>%(shop)s</fieldset>
         <fieldset id="sim-fos"><legend data-i18n="sim.os">צד ההפעלה (במבט מבפנים)</legend>%(shside)s</fieldset>
-        <fieldset><legend data-i18n="sim.glass">זכוכית</legend>%(glass)s</fieldset>
+        <fieldset id="sim-fg"><legend data-i18n="sim.glass">זכוכית</legend>%(glass)s</fieldset>
         <fieldset id="sim-fh"><legend data-i18n="sim.handle">ידית</legend>%(handle)s</fieldset>
         <fieldset id="sim-fhf"><legend data-i18n="sim.hfin">גוון הידית</legend>%(hfin)s</fieldset>
         <fieldset><legend><span data-i18n="sim.color">צבע פרופיל</span><span class="cn" id="sim-cn"></span></legend>
@@ -438,7 +444,7 @@ SIMP = '''
         <p class="sim-note" id="sim-paste" hidden data-i18n="sim.paste">ייפתח וואטסאפ ווב עם המפרט, ותמונת ההדמיה תועתק. בחלון ההודעה לוחצים Ctrl+V כדי לצרף אותה, ושולחים.</p>
         <p class="sim-note" id="sim-direct" role="status" hidden><span data-i18n="sim.direct">לא מצאתם אותנו ברשימת אנשי הקשר?</span> <a id="sim-direct-a" href="%(wa)s" target="_blank" rel="noopener noreferrer" data-i18n="sim.direct2">לצ׳אט ישיר איתנו, בלי תמונה</a></p>
         <p class="sim-note" data-i18n="sim.note2">ההדמיה להמחשה בלבד. המידות והפרטים הסופיים נקבעים במדידה אצלכם.</p>
-        <span hidden id="sim-t-illus" data-i18n="sim.illus">להמחשה בלבד</span><span hidden id="sim-t-handle" data-i18n="sim.handle">ידית</span><span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
+        <span hidden id="sim-t-illus" data-i18n="sim.illus">להמחשה בלבד</span><span hidden id="sim-t-handle" data-i18n="sim.handle">ידית</span><span hidden id="sim-t-msg" data-i18n="sim.msg">שלום, בניתי הדמיה באתר שלכם ואשמח לקבל הצעת מחיר:</span><span hidden id="sim-t-wings" data-i18n="sim.wn2">כנפיים</span><span hidden id="sim-t-fixed" data-i18n="sim.fixed">קבוע</span><span hidden id="sim-t-h" data-i18n="sim.h2">גובה</span><span hidden id="sim-t-cm" data-i18n="sim.cm">ס״מ</span><span hidden id="sim-t-color" data-i18n="sim.col2">צבע</span><span hidden id="sim-t-osr" data-i18n="sim.osr2">הפעלה מימין</span><span hidden id="sim-t-osl" data-i18n="sim.osl2">הפעלה משמאל</span><span hidden id="sim-t-ser" data-i18n="sim.ser2">קליל</span><span hidden id="sim-t-she" data-i18n="sim.she">עם תריס גלילה חשמלי</span><span hidden id="sim-t-shr" data-i18n="sim.shr">עם תריס גלילה ידני (רצועה)</span>
       </div>
     </div>
     <a class="back" href="./" data-keep-lang data-i18n="st.back">חזרה לעמוד הבית</a>
@@ -446,7 +452,12 @@ SIMP = '''
 </main>
 
 ''' % dict(veng=ver("ae3d.min.js"), wa=WA,
-    prod=chips("sim-p", [("ws", "sim.p.ws", "חלון הזזה"), ("wh", "sim.p.wh", "חלון ציר ודריי קיפ"), ("be", "sim.p.be", "חלון בלגי"), ("vit", "sim.p.vit", "ויטרינה"), ("door", "sim.p.door", "דלת")]),
+    prod=chips("sim-p", [("ws", "sim.p.ws", "חלון הזזה"), ("wh", "sim.p.wh", "חלון ציר ודריי קיפ"), ("be", "sim.p.be", "חלון בלגי"), ("vit", "sim.p.vit", "ויטרינה"), ("door", "sim.p.door", "דלת"), ("arw", "sim.p.arw", "חלון קשת"), ("ard", "sim.p.ard", "דלת קשת"), ("lou", "sim.p.lou", "תריס רפפות"), ("pal", "sim.p.pal", "פרגולת אלומיניום"), ("pel", "sim.p.pel", "פרגולה חשמלית")]),
+    xa=chips("sim-a", [("round", "sim.a.r", "עגולה"), ("point", "sim.a.p", "אלאדין (מחודדת)")]),
+    xrf=chips("sim-rf", [("fabric", "sim.rf.f", "בד מתקפל"), ("louver", "sim.rf.l", "רפפות מסתובבות")]),
+    xfb=chips("sim-cl", [("cream", "sim.fb.c", "שמנת"), ("gray", "sim.fb.g", "אפור"), ("dark", "sim.fb.d", "אפור כהה")]),
+    xsp=chips("sim-sp", [("posts", "sim.sp.p", "על עמודים"), ("rods", "sim.sp.r", "תלויה במוטות")]),
+    xsl=chips("sim-sl", [("same", "sim.sl.s", "כמו הפרופיל"), ("wood", "sim.sl.w", "דמוי עץ")]),
     wings=chips("sim-n", [("0", "sim.fixed", "קבוע")] + [(str(n), "", str(n)) for n in (1, 2, 3, 4)]),
     series=chips("sim-s", [(c, "", c) for c in ("7000", "9000", "9200", "9400", "2200", "1700", "7300", "4500", "5500", "5600", "4300", "4100")]),
     dirs=chips("sim-d", [("center", "sim.d.c", "מהאמצע"), ("toright", "sim.d.r", "כולן לימין"), ("toleft", "sim.d.l", "כולן לשמאל")]),
@@ -456,7 +467,7 @@ SIMP = '''
     handle=chips("sim-hd", [("q10", "", "Q-10"), ("laser", "", "LASER"), ("astra", "", "ASTRA"), ("bauhaus", "", "BAUHAUS"), ("qmini", "", "Q-Mini"), ("dror", "sim.hd.dror", "דרור"), ("xl-bauhaus", "", "BAUHAUS 3479"), ("xl-laser", "", "LASER 3477"), ("xl-qmini", "", "Q-Mini 3492"), ("recess", "sim.hd.recess", "שקועה"), ("pull", "sim.hd.pull", "ידית משיכה")]),
     hfin=chips("sim-hf", [("black", "sim.hf.black", "שחור"), ("chrome", "sim.hf.chrome", "כרום"), ("natural", "sim.hf.natural", "אלגון טבעי"), ("brass", "sim.hf.brass", "פליז עתיק"), ("white", "sim.hf.white", "לבן")]),
     glass=chips("sim-g", [("clear", "sim.g.c", "שקופה"), ("frost", "sim.g.f", "חלבית"), ("tint", "sim.g.t", "כהה")]))
-simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | אלום אלבז", desc="בנו חלון, ויטרינה או דלת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.", tk=' data-title-key="sim.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
+simpage = (HEAD.format(page="sim.html", title="הדמיה בתלת־ממד | אלום אלבז", desc="בנו חלון, ויטרינה, דלת, תריס או פרגולת אלומיניום בתלת־ממד: בחרו מידות וצבע מקליל, פתחו וסגרו, ושלחו לקבלת הצעת מחיר.", tk=' data-title-key="sim.title"', vcss=ver("styles.css"), vboot=ver("boot.js"), csp_gc=CSP_GC)
            + nav(False) + SIMP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script src="sim.js?v=%s" defer></script>\n<script src="site.js' % ver("sim.js")))
 io.open(os.path.join(ROOT, "sim.html"), "w", encoding="utf-8", newline="\n").write(simpage)
 # ---- עמוד מניפת הגוונים ----
