@@ -157,7 +157,7 @@
   s.onload = function () {
     try {
       var base = "assets/sim/";
-      V = AE3D.mount(cv, { textures: { wall: base + "wall.jpg", floor: base + "floor_oak.jpg", floorRx: 4.2, floorRy: 3.5, pavers: base + "pavers.jpg", stucco: base + "stucco.jpg", backdrop: base + "garden_day.jpg", backdropEve: base + "garden_eve.jpg", backdropBase: 0.425, roomWall: base + "room_wall.jpg", roomWallAspect: 2.4 }, onLost: fail });
+      V = AE3D.mount(cv, { textures: { wall: base + "wall.jpg", floor: base + "floor_oak.jpg", floorRx: 4.2, floorRy: 3.5, pavers: base + "pavers.jpg", stucco: base + "stucco.jpg", backdrop: base + "garden_day.jpg", backdropEve: base + "garden_eve.jpg", backdropSide: base + "garden_day_side.jpg", backdropSideEve: base + "garden_eve_side.jpg", backdropBase: 0.425, roomWall: base + "room_wall.jpg", roomWallAspect: 2.4 }, onLost: fail });
       swatches(); apply();
       $("sim-load").hidden = true; $("sim-bar").hidden = false; window.__sim = V;
     } catch (e) { fail(); }
