@@ -144,10 +144,16 @@ async function getFile(j, f) {
   const r = await fetch(DOCS + "/cjobs/" + j.id + "/blob/" + f.id, { headers: { "Authorization": "Bearer " + await u.getIdToken() } }); if (!r.ok) return "";
   const x = await r.json(); return (x.fields && x.fields.d && typeof x.fields.d.stringValue === "string") ? x.fields.d.stringValue : "";
 }
-async function openFile(j, f, btn) {
+/* mode: "view" = צפייה (תמונה נפתחת בחלון באתר; PDF נפתח בלשונית חדשה, במציג של הדפדפן או של הטלפון), "dl" = הורדה כקובץ.
+   הלשונית נפתחת מיד בלחיצה, לפני שהקובץ הגיע מהשרת: אחרת הדפדפן חוסם אותה כחלון קופץ. */
+async function openFile(j, f, btn, mode) {
+  let w = null; if (mode === "view" && f.t === "inv" && !f.th) { try { w = window.open("", "_blank"); } catch (e) {} }
   btn.disabled = true; let data = ""; try { data = await getFile(j, f); } catch (e) {} btn.disabled = false;
-  const u = blobUrl(data); if (!u) { fail("e.file"); return; } fail("");
-  if (/^data:application\/pdf/.test(data)) { const a = d.createElement("a"); a.href = u; a.download = (f.nm || "invoice").replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "_") + ".pdf"; d.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+  const u = blobUrl(data), pdf = /^data:application\/pdf/.test(data);
+  if (!u) { if (w) w.close(); fail("e.file"); return; } fail("");
+  if (mode === "view" && pdf && w) { try { w.location.replace(u); setTimeout(() => URL.revokeObjectURL(u), 300000); return; } catch (e) { try { w.close(); } catch (x) {} } }
+  else if (w) w.close();
+  if (mode === "dl" || pdf) { const a = d.createElement("a"); a.href = u; a.download = (f.nm || "invoice").replace(/\.(pdf|jpe?g|png|webp)$/i, "").replace(/[\\/:*?"<>|]/g, "_") + (pdf ? ".pdf" : ".jpg"); d.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
   const dg = $("tr-pv"), im = $("tr-pv-img"); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u); im.dataset.u = u; im.src = u; if (dg.showModal) dg.showModal();
 }
 $("tr-pv-x").addEventListener("click", () => $("tr-pv").close());
@@ -156,9 +162,11 @@ function filesSheet(j) {
   const pics = j.files.filter(f => f.t === "pic" && f.th), inv = j.files.filter(f => f.t === "inv"); if (!pics.length && !inv.length) return null;
   const sh = el("div", "tr-sheet tr-files");
   if (pics.length) { sh.appendChild(el("h3", "tr-fh", tx("job.pics"))); const g = el("div", "tr-pics");
-    pics.forEach(f => { const u = blobUrl(f.th); if (!u) return; urls.push(u); const b = el("button", "tr-pic"), im = d.createElement("img"); b.type = "button"; b.setAttribute("aria-label", tx("job.zoom")); im.alt = ""; im.src = u; b.appendChild(im); b.addEventListener("click", () => openFile(j, f, b)); g.appendChild(b); });
+    pics.forEach(f => { const u = blobUrl(f.th); if (!u) return; urls.push(u); const b = el("button", "tr-pic"), im = d.createElement("img"); b.type = "button"; b.setAttribute("aria-label", tx("job.zoom")); im.alt = ""; im.src = u; b.appendChild(im); b.addEventListener("click", () => openFile(j, f, b, "view")); g.appendChild(b); });
     sh.appendChild(g); }
-  if (inv.length) { sh.appendChild(el("h3", "tr-fh", tx("job.inv"))); inv.forEach(f => { const b = el("button", "btn ghost tr-inv", f.nm || tx("job.inv")); b.type = "button"; b.addEventListener("click", () => openFile(j, f, b)); sh.appendChild(b); }); }
+  if (inv.length) { sh.appendChild(el("h3", "tr-fh", tx("job.inv"))); inv.forEach(f => { const row = el("div", "tr-invrow"), v = el("button", "btn ghost tr-inv", tx("job.view")), dl = el("button", "btn ghost tr-dl", tx("job.dl")); v.type = dl.type = "button";
+      row.appendChild(el("b", "", f.nm || tx("job.inv"))); row.appendChild(v); row.appendChild(dl);
+      v.addEventListener("click", () => openFile(j, f, v, "view")); dl.addEventListener("click", () => openFile(j, f, dl, "dl")); sh.appendChild(row); }); }
   return sh;
 }
 function jobSec(j) {
@@ -221,6 +229,8 @@ function render() {
       const dl = el("dl", "");
       [["wr.name", o.name], ["wr.no", o.no], ["wr.addr", o.addr], ["wr.title", o.title], ["wr.given", day(given)]].forEach(r => { if (!r[1]) return; const row = el("div", ""); row.appendChild(el("dt", "", tx(r[0]))); row.appendChild(el("dd", "", r[1])); dl.appendChild(row); });
       body.appendChild(dl); body.appendChild(el("p", "tr-wrtxt", tx("wr.txt")));
+      body.appendChild(el("h4", "tr-wrno", tx("wr.x0"))); const xl = el("ul", "tr-wrlist"); for (let i = 1; i <= 4; i++) xl.appendChild(el("li", "", tx("wr.x" + i))); body.appendChild(xl);
+      body.appendChild(el("p", "tr-wrtxt", tx("wr.x5")));
       body.appendChild(el("p", "tr-sign", "Alum Elbaz Ltd."));
       const b = el("button", "btn ghost tr-print", tx("wr.print")); b.type = "button";
       b.addEventListener("click", () => { d.querySelectorAll(".tr-ord.prt").forEach(x => x.classList.remove("prt")); sec.classList.add("prt"); d.documentElement.classList.add("trprt"); window.print(); });

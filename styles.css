@@ -541,7 +541,13 @@ html.trprt #tr-ask{display:none}
 .tr-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .tr-pic{padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden}
 .tr-pic img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.tr-inv{display:block;width:100%;margin-top:8px;text-align:start;overflow-wrap:anywhere}
+.tr-invrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--tline)}
+.tr-fh+.tr-invrow{border-top:0;padding-top:0;margin-top:0}
+.tr-invrow b{flex:1 1 140px;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.tr-invrow .btn{min-height:44px;padding:8px 14px}
+.tr-wrno{font-size:.95rem;font-weight:600;margin:16px 0 6px}
+.tr-wrlist{list-style:disc;margin:0 0 12px;padding-inline-start:20px;font-size:.9rem;line-height:1.55}
+.tr-wrlist li+li{margin-top:4px}
 #tr-pv{border:0;border-radius:14px;padding:12px;max-width:min(94vw,900px);background:var(--sheet);color:inherit}
 #tr-pv::backdrop{background:rgba(8,14,24,.7)}
 #tr-pv img{display:block;max-width:100%;max-height:78vh;margin-top:10px;border-radius:8px}
