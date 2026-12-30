@@ -31,11 +31,13 @@ function busy(btn, on, key) { btn.disabled = on; if (on) { btn.dataset.t = btn.t
 
 const app = initializeApp(CFG), auth = getAuth(app);
 if (EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); auth.settings.appVerificationDisabledForTesting = true; }
-let verifier = null, pending = null, orders = [], phone = "";
+let verifier = null, pending = null, orders = [], jobs = [], phone = "", urls = [];
 /* שם הלקוח נשמר במכשיר שלו בלבד, כדי שכפתור "אזור אישי" בתפריט יציג "שלום, <שם>" בכל עמודי האתר. נמחק ביציאה. */
 function setMe(name) { try { if (name) localStorage.setItem("ae_me", String(name).slice(0, 60)); else localStorage.removeItem("ae_me"); } catch (e) {} if (window.__aeMe) window.__aeMe(); if (!name) N.forget(); }
 /* מעדכן את ההודעה הקופצת והנקודה האדומה: הלקוח רואה עכשיו את ההזמנות */
 const demo = () => DEMO(phone).map(o => Object.assign({ id: o.no }, o));
+const demoJobs = () => typeof window.AE_TRACK_DEMO_JOBS === "function" ? window.AE_TRACK_DEMO_JOBS(phone) : [];
+const myName = () => orders.length ? orders[0].name : jobs.length ? jobs[0].name : "";
 const told = () => { if (orders.length) N.apply(orders.map(o => ({ id: o.id, no: o.no, done: o.done })), true); };
 
 function authErr(e) {
@@ -67,7 +69,7 @@ box.fin.addEventListener("submit", async ev => {
 box.fcode.addEventListener("submit", async ev => {
   ev.preventDefault(); fail("");
   const code = $("tr-otp").value.replace(/\D/g, ""), btn = $("tr-go");
-  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = demo(); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); try { localStorage.setItem("ae_demo_ph", phone); } catch (e) {} return; }
+  if (DEMO) { if (code !== "123456") { fail("e.code"); $("tr-otp").focus(); return; } orders = demo(); jobs = demoJobs(); render(); show("out"); setMe(myName()); told(); try { localStorage.setItem("ae_demo_ph", phone); } catch (e) {} return; }
   if (code.length !== 6 || !pending) { fail("e.code"); $("tr-otp").focus(); return; }
   busy(btn, true, "wait2");
   try { await pending.confirm(code); pending = null; } catch (e) { const k = authErr(e); fail(k === "e.send" ? "e.code" : k); $("tr-otp").focus(); }
@@ -81,7 +83,7 @@ $("tr-ask-no").addEventListener("click", () => ask.close());
 ask.addEventListener("click", ev => { if (ev.target === ask) ask.close(); });
 $("tr-ask-yes").addEventListener("click", () => { ask.close(); leave(); });
 async function leave() {
-  orders = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe("");
+  orders = []; jobs = []; $("tr-list").textContent = ""; $("tr-phone").value = ""; setMe("");
   if (DEMO) { try { localStorage.removeItem("ae_demo_ph"); } catch (e) {} } else { try { await signOut(auth); } catch (e) {} }
   location.assign("./");
 }
@@ -106,15 +108,79 @@ async function load(user) {
   return out;
 }
 
+/* עבודות וקריאות שירות: עותק מצומצם (cjobs) שהשרת מגיש רק למי שהמספר שלו אומת, ולכל עבודה רשימת הקבצים שלה:
+   תמונות שהחברה אישרה להציג, וחשבוניות. הקובץ עצמו נטען רק בלחיצה. */
+const IDOK = /^[a-z0-9]{6,40}$/;
+const fstr = (f, k, n) => (f[k] && typeof f[k].stringValue === "string") ? f[k].stringValue.slice(0, n) : "";
+const fint = (f, k) => +(f[k] && f[k].integerValue) || 0;
+async function loadJobs(user) {
+  const H = { "Authorization": "Bearer " + await user.getIdToken() };
+  const r = await fetch(REST, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, H),
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "cjobs" }], where: { fieldFilter: { field: { fieldPath: "phone" }, op: "EQUAL", value: { stringValue: user.phoneNumber } } }, limit: 30 } }) });
+  if (!r.ok) throw new Error("http " + r.status);
+  const rows = await r.json(), out = [];
+  for (const x of (Array.isArray(rows) ? rows : [])) {
+    const f = x && x.document && x.document.fields; if (!f) continue;
+    const id = String(x.document.name).split("/").pop(); if (!IDOK.test(id)) continue;
+    const j = { id: id, k: fstr(f, "k", 8) === "fix" ? "fix" : "proj", what: fstr(f, "what", 200), name: fstr(f, "name", 100), addr: fstr(f, "addr", 200), st: fstr(f, "st", 8) === "done" ? "done" : "open", at: fint(f, "at"), oid: fstr(f, "oid", 40), files: [] };
+    try {
+      const fr = await fetch(DOCS + "/cjobs/" + id + "/files?pageSize=60", { headers: H });
+      if (fr.ok) ((await fr.json()).documents || []).forEach(dc => { const g = dc.fields || {}, fid = String(dc.name).split("/").pop(), t = fstr(g, "t", 4);
+        if (IDOK.test(fid) && (t === "pic" || t === "inv")) j.files.push({ id: fid, t: t, nm: fstr(g, "nm", 120), th: fstr(g, "th", 60000), ct: fint(g, "ct") }); });
+    } catch (e) {}
+    j.files.sort((a, b) => a.ct - b.ct); out.push(j);
+  }
+  out.sort((a, b) => (b.at || 9e15) - (a.at || 9e15));
+  return out;
+}
+/* קובץ מהשרת מוצג רק דרך כתובת זמנית של הדפדפן (blob), ורק אם הוא תמונה או PDF. PDF יורד כקובץ ולא נפתח בתוך האתר. */
+function blobUrl(data) {
+  const m = /^data:(image\/jpeg|image\/png|image\/webp|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(data || ""); if (!m) return "";
+  try { const b = atob(m[2]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: m[1] })); } catch (e) { return ""; }
+}
+async function getFile(j, f) {
+  if (DEMO) return f.full || f.th || "";
+  const u = auth.currentUser; if (!u) return "";
+  const r = await fetch(DOCS + "/cjobs/" + j.id + "/blob/" + f.id, { headers: { "Authorization": "Bearer " + await u.getIdToken() } }); if (!r.ok) return "";
+  const x = await r.json(); return (x.fields && x.fields.d && typeof x.fields.d.stringValue === "string") ? x.fields.d.stringValue : "";
+}
+async function openFile(j, f, btn) {
+  btn.disabled = true; let data = ""; try { data = await getFile(j, f); } catch (e) {} btn.disabled = false;
+  const u = blobUrl(data); if (!u) { fail("e.file"); return; } fail("");
+  if (/^data:application\/pdf/.test(data)) { const a = d.createElement("a"); a.href = u; a.download = (f.nm || "invoice").replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "_") + ".pdf"; d.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+  const dg = $("tr-pv"), im = $("tr-pv-img"); if (im.dataset.u) URL.revokeObjectURL(im.dataset.u); im.dataset.u = u; im.src = u; if (dg.showModal) dg.showModal();
+}
+$("tr-pv-x").addEventListener("click", () => $("tr-pv").close());
+$("tr-pv").addEventListener("click", ev => { if (ev.target === $("tr-pv")) $("tr-pv").close(); });
+function filesSheet(j) {
+  const pics = j.files.filter(f => f.t === "pic" && f.th), inv = j.files.filter(f => f.t === "inv"); if (!pics.length && !inv.length) return null;
+  const sh = el("div", "tr-sheet tr-files");
+  if (pics.length) { sh.appendChild(el("h3", "tr-fh", tx("job.pics"))); const g = el("div", "tr-pics");
+    pics.forEach(f => { const u = blobUrl(f.th); if (!u) return; urls.push(u); const b = el("button", "tr-pic"), im = d.createElement("img"); b.type = "button"; b.setAttribute("aria-label", tx("job.zoom")); im.alt = ""; im.src = u; b.appendChild(im); b.addEventListener("click", () => openFile(j, f, b)); g.appendChild(b); });
+    sh.appendChild(g); }
+  if (inv.length) { sh.appendChild(el("h3", "tr-fh", tx("job.inv"))); inv.forEach(f => { const b = el("button", "btn ghost tr-inv", f.nm || tx("job.inv")); b.type = "button"; b.addEventListener("click", () => openFile(j, f, b)); sh.appendChild(b); }); }
+  return sh;
+}
+function jobSec(j) {
+  const sec = el("section", "tr-ord tr-job"), panel = el("div", "tr-panel"), pt = el("div", ""); panel.appendChild(icon("tool"));
+  pt.appendChild(el("h2", "", tx(j.k === "fix" ? "job.fix" : "job.proj"))); if (j.what) pt.appendChild(el("p", "tr-title", j.what)); panel.appendChild(pt); sec.appendChild(panel);
+  const sh = el("div", "tr-sheet"); sh.appendChild(el("p", "tr-hello", tx("hello") + " " + j.name));
+  sh.appendChild(el("p", "tr-now", j.st === "done" ? tx("job.done") + (j.at ? " · " + day(j.at) : "") : tx("job.open")));
+  if (j.addr) sh.appendChild(el("p", "tr-small", j.addr)); sec.appendChild(sh);
+  const fs = filesSheet(j); if (fs) sec.appendChild(fs); return sec;
+}
+
 /* אייקונים קבועים (לא נתונים מהשרת) */
-const IC = { upd: "M4 5h16v11H9l-5 4z", eta: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4", next: "M19 12H5M11 6l-6 6 6 6", cube: "M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", shield: "M12 3l7 3v5.5c0 4.300-2.900 7.700-7 9.500-4.100-1.800-7-5.200-7-9.500V6zM8.800 12l2.300 2.300 4.300-4.600" };
+const IC = { upd: "M4 5h16v11H9l-5 4z", eta: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M9 3v4M15 3v4", next: "M19 12H5M11 6l-6 6 6 6", cube: "M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9", tool: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.300-6.300a4 4 0 0 0 5.400-5.400l-2.700 2.700-2.300-.700-.700-2.300z", shield: "M12 3l7 3v5.5c0 4.300-2.900 7.700-7 9.500-4.100-1.800-7-5.200-7-9.500V6zM8.800 12l2.300 2.300 4.300-4.600" };
 function icon(k) { const NS = "http://www.w3.org/2000/svg", v = d.createElementNS(NS, "svg"), p = d.createElementNS(NS, "path");
   v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("fill", "none"); v.setAttribute("stroke", "currentColor"); v.setAttribute("stroke-width", "1.6"); v.setAttribute("stroke-linecap", "round"); v.setAttribute("stroke-linejoin", "round"); v.setAttribute("aria-hidden", "true");
   p.setAttribute("d", IC[k]); v.appendChild(p); return v; }
 function kv(key, text, extra) { const w = el("div", "tr-kv"), ic = el("div", "tr-ic"), t = el("div", ""); ic.appendChild(icon(key)); t.appendChild(el("h3", "", tx(key) + (extra ? " · " + extra : ""))); t.appendChild(el("p", "", text)); w.appendChild(ic); w.appendChild(t); return w; }
 function render() {
   const list = $("tr-list"); list.textContent = "";
-  $("tr-none").hidden = orders.length > 0;
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  $("tr-none").hidden = orders.length > 0 || jobs.length > 0;
+  const used = {};
   orders.forEach(o => {
     let cur = STAGES; for (let i = 0; i < STAGES; i++) if (!o.done[i]) { cur = i; break; }
     const n = Object.keys(o.done).length, pct = Math.round(n / STAGES * 100), given = o.done[STAGES - 1];
@@ -160,29 +226,31 @@ function render() {
       b.addEventListener("click", () => { d.querySelectorAll(".tr-ord.prt").forEach(x => x.classList.remove("prt")); sec.classList.add("prt"); d.documentElement.classList.add("trprt"); window.print(); });
       body.appendChild(b); wr.appendChild(body); sec.appendChild(wr);
     }
+    jobs.forEach(j => { if (j.oid && j.oid === o.id) { used[j.id] = 1; const fs = filesSheet(j); if (fs) sec.appendChild(fs); } });
     list.appendChild(sec);
   });
+  jobs.forEach(j => { if (!used[j.id]) list.appendChild(jobSec(j)); });
 }
 window.addEventListener("afterprint", () => { d.documentElement.classList.remove("trprt"); });
 if (window.MutationObserver) new MutationObserver(() => { if (!box.out.hidden) render(); }).observe(d.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
 /* אתר הבדיקה: נשארים מחוברים בין עמודים, כמו שהכניסה האמיתית נשמרת במכשיר עד "יציאה". */
 if (DEMO) { let sp = ""; try { sp = normPhone(localStorage.getItem("ae_demo_ph") || "") || (localStorage.getItem("ae_me") ? "+972500000000" : ""); } catch (e) {}
-  if (sp) { phone = sp; orders = demo(); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); } else show("fin"); }
+  if (sp) { phone = sp; orders = demo(); jobs = demoJobs(); render(); show("out"); setMe(myName()); told(); } else show("fin"); }
 else onAuthStateChanged(auth, async user => {
   fail("");
-  if (!user || !user.phoneNumber) { orders = []; $("tr-list").textContent = ""; setMe(""); show("fin"); return; }
+  if (!user || !user.phoneNumber) { orders = []; jobs = []; $("tr-list").textContent = ""; setMe(""); show("fin"); return; }
   show("load");
-  try { orders = await load(user); render(); show("out"); setMe(orders.length ? orders[0].name : ""); told(); }
-  catch (e) { show("out"); orders = []; render(); $("tr-none").hidden = true; fail("e.load"); }
-  if (EMU) window.__track = { n: orders.length, token: await user.getIdToken() };   /* לבדיקות המקומיות בלבד */
+  try { orders = await load(user); try { jobs = await loadJobs(user); } catch (e) { jobs = []; } render(); show("out"); setMe(myName()); told(); }
+  catch (e) { show("out"); orders = []; jobs = []; render(); $("tr-none").hidden = true; fail("e.load"); }
+  if (EMU) window.__track = { n: orders.length, jobs: jobs.length, token: await user.getIdToken() };   /* לבדיקות המקומיות בלבד */
 });
 /* האזור האישי פתוח: בודקים מדי פעם אם יש עדכון, ומציירים מחדש רק אם משהו השתנה */
 N.every(async () => {
-  if (box.out.hidden || !orders.length || d.documentElement.classList.contains("trprt")) return;
+  if (box.out.hidden || (!orders.length && !jobs.length) || d.documentElement.classList.contains("trprt") || $("tr-pv").open) return;
   const u = auth.currentUser; if (!DEMO && !u) return;
-  const fresh = DEMO ? demo() : await load(u);
+  const fresh = DEMO ? demo() : await load(u); let fj = jobs; try { fj = DEMO ? demoJobs() : await loadJobs(u); } catch (e) {}
   if (box.out.hidden) return;
-  if (JSON.stringify(fresh) !== JSON.stringify(orders)) { orders = fresh; render(); }
+  if (JSON.stringify(fresh) !== JSON.stringify(orders) || JSON.stringify(fj) !== JSON.stringify(jobs)) { orders = fresh; jobs = fj; render(); }
   told();
 });

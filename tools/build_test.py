@@ -69,6 +69,39 @@ try:
   });
 })();
 ''')
+    # עבודות וקריאות שירות לדוגמה באזור האישי: תמונה מהגלריה של האתר וחשבונית PDF לדוגמה, מוטמעות בקובץ ההדגמה
+    import base64, tempfile, glob
+    def _jpg(src, vf):
+        t = os.path.join(tempfile.mkdtemp(), "x.jpg"); subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", vf, "-q:v", "6", t])
+        return "data:image/jpeg;base64," + base64.b64encode(open(t, "rb").read()).decode("ascii")
+    def _pdf(lines):
+        objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>", b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 300] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>"]
+        txt = b"BT /F1 20 Tf 40 240 Td " + b" 0 -34 Td ".join(b"(" + l.encode("ascii") + b") Tj" for l in lines) + b" ET"
+        objs += [b"<< /Length " + str(len(txt)).encode() + b" >>\nstream\n" + txt + b"\nendstream", b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+        out = b"%PDF-1.4\n"; offs = []
+        for i, o in enumerate(objs): offs.append(len(out)); out += str(i + 1).encode() + b" 0 obj\n" + o + b"\nendobj\n"
+        x = len(out); out += b"xref\n0 " + str(len(objs) + 1).encode() + b"\n0000000000 65535 f \n" + b"".join(("%010d 00000 n \n" % o).encode() for o in offs)
+        out += b"trailer\n<< /Size " + str(len(objs) + 1).encode() + b" /Root 1 0 R >>\nstartxref\n" + str(x).encode() + b"\n%%EOF\n"
+        return "data:application/pdf;base64," + base64.b64encode(out).decode("ascii")
+    _src = sorted(f for f in glob.glob(os.path.join(ROOT, "assets", "g", "vitrines-0*.webp")) if not f.endswith("-t.webp"))[:2]
+    _pics = [(_jpg(f, "scale=260:260:force_original_aspect_ratio=increase,crop=260:260"), _jpg(f, "scale=1000:-2")) for f in _src]
+    _inv1, _inv2 = _pdf(["Alum Elbaz Ltd.", "Invoice 2041 (demo)", "Service call - wheels"]), _pdf(["Alum Elbaz Ltd.", "Invoice 2038 (demo)", "Advance payment"])
+    io.open(os.path.join(OUT, "track-demo.js"), "a", encoding="utf-8", newline="\n").write(u'''
+/* עבודות וקריאות שירות לדוגמה: תמונות שאושרו וחשבוניות */
+(function () {
+  "use strict";
+  var DAY = 86400000, now = Date.now(), P = %s, I1 = "%s", I2 = "%s";
+  window.AE_TRACK_DEMO_JOBS = function () {
+    return [
+      { id: "demojob0001", k: "fix", what: "החלפת גלגלים בוויטרינה", name: "ישראל ישראלי", addr: "הרצל 1, אשדוד", st: "done", at: now - 9 * DAY, oid: "",
+        files: P.map(function (p, i) { return { id: "demopic000" + i, t: "pic", nm: "", th: p[0], full: p[1], ct: i + 1 }; }).concat([{ id: "demoinv0001", t: "inv", nm: "חשבונית 2041.pdf", th: "", full: I1, ct: 9 }]) },
+      { id: "demojob0002", k: "fix", what: "החלפת מנעול בדלת הכניסה", name: "ישראל ישראלי", addr: "הרצל 1, אשדוד", st: "open", at: 0, oid: "", files: [] },
+      { id: "demojob0003", k: "proj", what: "ויטרינה לסלון ודלת כניסה", name: "ישראל ישראלי", addr: "הרצל 1, אשדוד", st: "open", at: 0, oid: "1003",
+        files: [{ id: "demoinv0002", t: "inv", nm: "חשבונית מקדמה 2038.pdf", th: "", full: I2, ct: 1 }] }
+    ];
+  };
+})();
+''' % (__import__("json").dumps([list(p) for p in _pics]), _inv1, _inv2))
     io.open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n").write(u"אתר בדיקה של אלום אלבז. לא האתר האמיתי. נבנה אוטומטית מ-tools/build_test.py.\n")
     open(os.path.join(OUT, ".nojekyll"), "a").close()
 finally:

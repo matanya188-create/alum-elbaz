@@ -551,8 +551,12 @@ TRACKP = '''
           <button type="button" class="btn" id="tr-ask-yes" data-i18n="tr.exit">התנתק/י</button>
         </div>
       </dialog>
+      <dialog id="tr-pv" aria-label="תמונה מהעבודה" data-i18n-label="tr.job.pic">
+        <button type="button" class="btn" id="tr-pv-x" data-i18n="tr.job.close">סגירה</button>
+        <img id="tr-pv-img" alt="">
+      </dialog>
     </div>
-    <div id="tr-t" hidden>%(spans)s</div>
+    <div id="tr-t" hidden>%(spans)s<span data-k="job.fix" data-i18n="tr.job.fix">קריאת שירות</span><span data-k="job.proj" data-i18n="tr.job.proj">עבודה</span><span data-k="job.done" data-i18n="tr.job.done">בוצע</span><span data-k="job.open" data-i18n="tr.job.open">בטיפול</span><span data-k="job.pics" data-i18n="tr.job.pics">תמונות מהעבודה</span><span data-k="job.inv" data-i18n="tr.job.inv">חשבונית</span><span data-k="job.zoom" data-i18n="tr.job.zoom">הגדלת התמונה</span><span data-k="e.file" data-i18n="tr.e.file">הקובץ לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.</span></div>
   </div>
 </main>
 
@@ -560,7 +564,7 @@ TRACKP = '''
 # עמוד המעקב: הלקוח נכנס בקוד SMS (Firebase Auth) ורואה רק הזמנות שרשומות על המספר שלו. רק כאן מותרות פניות ל-Firebase ול-reCAPTCHA.
 trackhead = HEAD.format(page="track.html", title="מעקב הזמנה | אלום אלבז", desc="מעקב אחרי שלבי ההזמנה שלכם באלום אלבז, מקליטת ההזמנה ועד המסירה.", tk=' data-title-key="tr.title"', vcss=ver("styles.css"), vboot=ver("boot.js"),
                         csp_gc=" connect-src %s %s;" % (GCURL, FB_HOSTS) if GC else " connect-src %s;" % FB_HOSTS)
-trackhead = trackhead.replace("script-src 'self';", "script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;").replace('<meta name="referrer"', '<meta name="robots" content="noindex">\n<meta name="referrer"')
+trackhead = trackhead.replace("script-src 'self';", "script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/;").replace("img-src 'self';", "img-src 'self' blob:;").replace('<meta name="referrer"', '<meta name="robots" content="noindex">\n<meta name="referrer"')
 trackpage = (trackhead + nav(False) + TRACKP + TAIL.format(wa=WA, vsite=ver("site.js"), gcs=GCS).replace('<script src="site.js', '<script type="module" src="track.js?v=%s"></script>\n<script src="site.js' % ver("track.js")))
 io.open(os.path.join(ROOT, "track.html"), "w", encoding="utf-8", newline="\n").write(trackpage)
 

@@ -535,6 +535,17 @@ html.hc .nav .links a.me,html.hc .mnav a.me{color:#fff;border-color:#fff}
 .tr-askb .btn{width:100%;justify-content:center;min-height:48px}
 #tr-ask-yes{background:#fff;color:#b3261e;border:1.5px solid #b3261e}
 html.trprt #tr-ask{display:none}
+.tr-job{padding-top:0;padding-bottom:0}
+.tr-fh{font-size:.95rem;font-weight:600;margin:0 0 10px}
+.tr-fh:not(:first-child){margin-top:18px}
+.tr-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tr-pic{padding:0;border:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden}
+.tr-pic img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.tr-inv{display:block;width:100%;margin-top:8px;text-align:start;overflow-wrap:anywhere}
+#tr-pv{border:0;border-radius:14px;padding:12px;max-width:min(94vw,900px);background:var(--sheet);color:inherit}
+#tr-pv::backdrop{background:rgba(8,14,24,.7)}
+#tr-pv img{display:block;max-width:100%;max-height:78vh;margin-top:10px;border-radius:8px}
+html.trprt #tr-pv{display:none}
 
 /* מדור הידיות: קטלוג לפי סדרה. תמונת מוצר על רקע לבן, שם הידית והגוונים */
 .hlead{margin-top:8px;color:var(--muted);max-width:60ch}
